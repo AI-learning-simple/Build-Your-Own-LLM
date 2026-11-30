@@ -241,13 +241,17 @@ CATEGORY_KEYWORDS = {
 EDUCATION = re.compile(r"(?:for.beginners|from.scratch|engineering.guide|prompt.engineering.guide|made.with.ml|llm.action|hands.on|dive.into|learning.notes|interview|cheatsheet|roadmap|tutorial|course|curriculum|resources.for|curated.collection|a.collection.of.*(?:papers|resources)|learn.how.to|\\d+ weeks.*lessons|学习资料|学习笔记|教程|课程|资源汇总)", re.I)
 OUT_OF_SCOPE = re.compile(r"(?:crypto(?:currency)?|bitcoin|miner|mining.pool|password.crack|game.cheat|bypass.*(?:paywall|captcha)|captcha.*bypass|government|military|politic|election|porn|nsfw|deepfake|face.swap|prompt.injection.attack|jailbreak|ransom|malware|phishing)", re.I)
 ALIASES = {"hiyouga/llamafactory": 1, "verl-project/verl": 1, "nvidia-nemo/speech": 16, "ggml-org/llama.cpp": 2, "openhands/openhands": 11, "anomalyco/opencode": 11, "langchain-ai/deepagents": 9}
+EXCLUDED_IDS = {1007406267, 1008726722}
 
 
 def curate():
     data = json.loads(CATALOG.read_text())
+    data["repositories"] = [r for r in data["repositories"] if r["id"] not in EXCLUDED_IDS]
     data.setdefault("candidates", {str(r["id"]): r for r in data["repositories"]})
     for r in data["repositories"]:
         data["candidates"][str(r["id"])] = r
+    for repo_id in EXCLUDED_IDS:
+        data["candidates"].pop(str(repo_id), None)
     for query in data["queries"]:
         for repo_id in query.get("returned_ids", []):
             candidate = data["candidates"].get(str(repo_id))

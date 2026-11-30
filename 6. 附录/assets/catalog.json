@@ -55814,62 +55814,6 @@
       "classification_score": 12
     },
     {
-      "id": 1007406267,
-      "full_name": "coze-dev/coze-loop",
-      "html_url": "https://github.com/coze-dev/coze-loop",
-      "description": "Next-generation AI Agent Optimization Platform: Cozeloop addresses challenges in AI agent development by providing full-lifecycle management capabilities from development, debugging, and evaluation to monitoring.  ",
-      "homepage": "",
-      "stargazers_count": 5800,
-      "forks_count": 804,
-      "language": "Go",
-      "license": {
-        "key": "apache-2.0",
-        "name": "Apache License 2.0",
-        "spdx_id": "Apache-2.0",
-        "url": "https://api.github.com/licenses/apache-2.0",
-        "node_id": "MDc6TGljZW5zZTI="
-      },
-      "archived": false,
-      "disabled": false,
-      "fork": false,
-      "created_at": "2025-06-24T00:26:28Z",
-      "updated_at": "2026-11-25T23:21:54Z",
-      "pushed_at": "2026-11-17T07:00:17Z",
-      "topics": [
-        "agent",
-        "agent-evaluation",
-        "agent-observability",
-        "agentops",
-        "ai",
-        "coze",
-        "eino",
-        "evaluation",
-        "langchain",
-        "llm-observability",
-        "llmops",
-        "monitoring",
-        "observability",
-        "open-source",
-        "openai",
-        "playground",
-        "prompt-management"
-      ],
-      "size": 43849,
-      "default_branch": "main",
-      "category": 12,
-      "discovered_categories": [
-        12
-      ],
-      "evidence_urls": [
-        "https://api.github.com/search/repositories?q=topic%3Allm-observability+stars%3A%3E%3D300+archived%3Afalse+fork%3Afalse+pushed%3A%3E%3D2025-01-01&sort=stars&order=desc&per_page=100"
-      ],
-      "fetched_at": "2026-11-26T03:33:15.089357+00:00",
-      "inclusion": "topic-stars-recency",
-      "review": "metadata-only",
-      "classification": "topic-and-description-rules",
-      "classification_score": 12
-    },
-    {
       "id": 821360765,
       "full_name": "latitude-dev/latitude-llm",
       "html_url": "https://github.com/latitude-dev/latitude-llm",
@@ -87390,62 +87334,6 @@
       "classification_score": 5
     },
     {
-      "id": 1008726722,
-      "full_name": "coze-dev/coze-studio",
-      "html_url": "https://github.com/coze-dev/coze-studio",
-      "description": "An AI agent development platform with all-in-one visual tools, simplifying agent creation, debugging, and deployment like never before. Coze your way to AI Agent creation.",
-      "homepage": "",
-      "stargazers_count": 21828,
-      "forks_count": 3141,
-      "language": "TypeScript",
-      "license": {
-        "key": "apache-2.0",
-        "name": "Apache License 2.0",
-        "spdx_id": "Apache-2.0",
-        "url": "https://api.github.com/licenses/apache-2.0",
-        "node_id": "MDc6TGljZW5zZTI="
-      },
-      "archived": false,
-      "disabled": false,
-      "fork": false,
-      "created_at": "2025-06-26T02:19:21Z",
-      "updated_at": "2026-11-26T03:38:50Z",
-      "pushed_at": "2026-07-29T03:18:43Z",
-      "topics": [
-        "agent",
-        "agent-platform",
-        "ai-plugins",
-        "chatbot",
-        "chatbot-framework",
-        "coze",
-        "coze-platform",
-        "generative-ai",
-        "go",
-        "kouzi",
-        "low-code-ai",
-        "multimodel-ai",
-        "no-code",
-        "rag",
-        "studio",
-        "typescript",
-        "workflow"
-      ],
-      "size": 75492,
-      "default_branch": "main",
-      "category": 19,
-      "discovered_categories": [
-        19
-      ],
-      "evidence_urls": [
-        "https://api.github.com/search/repositories?q=topic%3Achatbot+stars%3A%3E%3D300+archived%3Afalse+fork%3Afalse+pushed%3A%3E%3D2025-01-01&sort=stars&order=desc&per_page=100"
-      ],
-      "fetched_at": "2026-11-26T03:40:28.080117+00:00",
-      "inclusion": "topic-stars-recency",
-      "review": "metadata-only",
-      "classification": "topic-and-description-rules",
-      "classification_score": 1
-    },
-    {
       "id": 826170402,
       "full_name": "elizaOS/eliza",
       "html_url": "https://github.com/elizaOS/eliza",
@@ -87562,7 +87450,7 @@
       "id": 575321313,
       "full_name": "langbot-app/LangBot",
       "html_url": "https://github.com/langbot-app/LangBot",
-      "description": "Production-grade platform for building agentic IM bots - 生产级多平台智能机器人开发平台/ Agent、知识库编排、插件系统 / Bots for Discord / Slack / LINE / Telegram / WeChat(企业微信, 企微智能机器人, 公众号) / 飞书 / 钉钉 / QQ / Matrix e.g. Integrated with ChatGPT(GPT), DeepSeek, Dify, n8n, Langflow, Coze, Claude, Gemini, GLM, Ollama, SiliconFlow, Kimi, openclaw / hermes agent, deerflow",
+      "description": "Production-grade platform for building agentic IM bots - 生产级多平台智能机器人开发平台/ Agent、知识库编排、插件系统 / Bots for Discord / Slack / LINE / Telegram / WeChat(企业微信, 企微智能机器人, 公众号) / 飞书 / 钉钉 / QQ / Matrix e.g. Integrated with ChatGPT(GPT), DeepSeek, Dify, n8n, Langflow, Claude, Gemini, GLM, Ollama, SiliconFlow, Kimi, openclaw / hermes agent, deerflow",
       "homepage": "https://space.langbot.app/cloud",
       "stargazers_count": 19214,
       "forks_count": 1725,
@@ -87582,7 +87470,6 @@
       "pushed_at": "2026-11-25T19:29:01Z",
       "topics": [
         "agent",
-        "coze",
         "deepseek",
         "dify",
         "dingtalk",
@@ -93483,7 +93370,6 @@
       "topics": [
         "ai",
         "automation",
-        "coze",
         "data-flow",
         "diagram",
         "flow",
@@ -187494,7 +187380,7 @@
       "id": 1144764199,
       "full_name": "didilili/ai-agents-from-zero",
       "html_url": "https://github.com/didilili/ai-agents-from-zero",
-      "description": " 🚀 2026 最系统的 AI Agent 速成指南｜智能体实战教程 · 完整学习路径  + 实战项目 + 面试题库 · 对标大模型应用开发工程师岗位 · 覆盖LangChain / LangGraph / Coze / Dify / MCP / skills / LLM / RAG / 提示词 · 企业级部署与微调 · 从0到企业级落地 + 从学习到上线项目 + 面试准备一体化 ",
+      "description": " 🚀 2026 最系统的 AI Agent 速成指南｜智能体实战教程 · 完整学习路径  + 实战项目 + 面试题库 · 对标大模型应用开发工程师岗位 · 覆盖LangChain / LangGraph / Dify / MCP / skills / LLM / RAG / 提示词 · 企业级部署与微调 · 从0到企业级落地 + 从学习到上线项目 + 面试准备一体化 ",
       "homepage": "https://didilili.github.io/ai-agents-from-zero/",
       "stargazers_count": 6164,
       "forks_count": 843,
@@ -187518,7 +187404,6 @@
         "agentic-ai",
         "ai-agent",
         "aigc",
-        "coze",
         "cursor",
         "deepagents",
         "dify",
@@ -216450,62 +216335,6 @@
       "review": "metadata-only",
       "classification": "editorial-override",
       "classification_score": 0
-    },
-    "1007406267": {
-      "id": 1007406267,
-      "full_name": "coze-dev/coze-loop",
-      "html_url": "https://github.com/coze-dev/coze-loop",
-      "description": "Next-generation AI Agent Optimization Platform: Cozeloop addresses challenges in AI agent development by providing full-lifecycle management capabilities from development, debugging, and evaluation to monitoring.  ",
-      "homepage": "",
-      "stargazers_count": 5800,
-      "forks_count": 804,
-      "language": "Go",
-      "license": {
-        "key": "apache-2.0",
-        "name": "Apache License 2.0",
-        "spdx_id": "Apache-2.0",
-        "url": "https://api.github.com/licenses/apache-2.0",
-        "node_id": "MDc6TGljZW5zZTI="
-      },
-      "archived": false,
-      "disabled": false,
-      "fork": false,
-      "created_at": "2025-06-24T00:26:28Z",
-      "updated_at": "2026-11-25T23:21:54Z",
-      "pushed_at": "2026-11-17T07:00:17Z",
-      "topics": [
-        "agent",
-        "agent-evaluation",
-        "agent-observability",
-        "agentops",
-        "ai",
-        "coze",
-        "eino",
-        "evaluation",
-        "langchain",
-        "llm-observability",
-        "llmops",
-        "monitoring",
-        "observability",
-        "open-source",
-        "openai",
-        "playground",
-        "prompt-management"
-      ],
-      "size": 43849,
-      "default_branch": "main",
-      "category": 12,
-      "discovered_categories": [
-        12
-      ],
-      "evidence_urls": [
-        "https://api.github.com/search/repositories?q=topic%3Allm-observability+stars%3A%3E%3D300+archived%3Afalse+fork%3Afalse+pushed%3A%3E%3D2025-01-01&sort=stars&order=desc&per_page=100"
-      ],
-      "fetched_at": "2026-11-26T03:33:15.089357+00:00",
-      "inclusion": "topic-stars-recency",
-      "review": "metadata-only",
-      "classification": "topic-and-description-rules",
-      "classification_score": 12
     },
     "821360765": {
       "id": 821360765,
@@ -267249,7 +267078,7 @@
       "id": 575321313,
       "full_name": "langbot-app/LangBot",
       "html_url": "https://github.com/langbot-app/LangBot",
-      "description": "Production-grade platform for building agentic IM bots - 生产级多平台智能机器人开发平台/ Agent、知识库编排、插件系统 / Bots for Discord / Slack / LINE / Telegram / WeChat(企业微信, 企微智能机器人, 公众号) / 飞书 / 钉钉 / QQ / Matrix e.g. Integrated with ChatGPT(GPT), DeepSeek, Dify, n8n, Langflow, Coze, Claude, Gemini, GLM, Ollama, SiliconFlow, Kimi, openclaw / hermes agent, deerflow",
+      "description": "Production-grade platform for building agentic IM bots - 生产级多平台智能机器人开发平台/ Agent、知识库编排、插件系统 / Bots for Discord / Slack / LINE / Telegram / WeChat(企业微信, 企微智能机器人, 公众号) / 飞书 / 钉钉 / QQ / Matrix e.g. Integrated with ChatGPT(GPT), DeepSeek, Dify, n8n, Langflow, Claude, Gemini, GLM, Ollama, SiliconFlow, Kimi, openclaw / hermes agent, deerflow",
       "homepage": "https://space.langbot.app/cloud",
       "stargazers_count": 19214,
       "forks_count": 1725,
@@ -267269,7 +267098,6 @@
       "pushed_at": "2026-11-25T19:29:01Z",
       "topics": [
         "agent",
-        "coze",
         "deepseek",
         "dify",
         "dingtalk",
@@ -270906,62 +270734,6 @@
         "whatsapp"
       ],
       "size": 13133,
-      "default_branch": "main",
-      "category": 19,
-      "discovered_categories": [
-        19
-      ],
-      "evidence_urls": [
-        "https://api.github.com/search/repositories?q=topic%3Achatbot+stars%3A%3E%3D300+archived%3Afalse+fork%3Afalse+pushed%3A%3E%3D2025-01-01&sort=stars&order=desc&per_page=100"
-      ],
-      "fetched_at": "2026-11-26T03:40:28.080117+00:00",
-      "inclusion": "topic-stars-recency",
-      "review": "metadata-only",
-      "classification": "topic-and-description-rules",
-      "classification_score": 1
-    },
-    "1008726722": {
-      "id": 1008726722,
-      "full_name": "coze-dev/coze-studio",
-      "html_url": "https://github.com/coze-dev/coze-studio",
-      "description": "An AI agent development platform with all-in-one visual tools, simplifying agent creation, debugging, and deployment like never before. Coze your way to AI Agent creation.",
-      "homepage": "",
-      "stargazers_count": 21828,
-      "forks_count": 3141,
-      "language": "TypeScript",
-      "license": {
-        "key": "apache-2.0",
-        "name": "Apache License 2.0",
-        "spdx_id": "Apache-2.0",
-        "url": "https://api.github.com/licenses/apache-2.0",
-        "node_id": "MDc6TGljZW5zZTI="
-      },
-      "archived": false,
-      "disabled": false,
-      "fork": false,
-      "created_at": "2025-06-26T02:19:21Z",
-      "updated_at": "2026-11-26T03:38:50Z",
-      "pushed_at": "2026-07-29T03:18:43Z",
-      "topics": [
-        "agent",
-        "agent-platform",
-        "ai-plugins",
-        "chatbot",
-        "chatbot-framework",
-        "coze",
-        "coze-platform",
-        "generative-ai",
-        "go",
-        "kouzi",
-        "low-code-ai",
-        "multimodel-ai",
-        "no-code",
-        "rag",
-        "studio",
-        "typescript",
-        "workflow"
-      ],
-      "size": 75492,
       "default_branch": "main",
       "category": 19,
       "discovered_categories": [
@@ -277671,7 +277443,6 @@
       "topics": [
         "ai",
         "automation",
-        "coze",
         "data-flow",
         "diagram",
         "flow",
@@ -288009,8 +287780,8 @@
   },
   "curation": {
     "per_chapter_cap": 100,
-    "candidate_count": 3754,
-    "selected_count": 1747,
+    "candidate_count": 3752,
+    "selected_count": 1745,
     "rejected": [
       {
         "id": 156157055,
