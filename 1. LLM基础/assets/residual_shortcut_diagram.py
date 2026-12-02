@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""生成第11章 第三节"为什么需要 Residual Connection"一节的结构图（原 Mermaid 图 1）：
+"""生成第11章 第三节"Residual Connection（残差连接）"一节的结构图（原 Mermaid 图 1）：
 x --> Attention --> + --> Output，同时 x 有一条虚线"直接跳过"支路直连到 +。
 用 matplotlib 手绘方框与箭头，不依赖 Mermaid 渲染器。
 
