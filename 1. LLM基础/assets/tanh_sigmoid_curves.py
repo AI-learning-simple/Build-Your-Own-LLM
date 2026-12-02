@@ -60,7 +60,6 @@ ax.set_ylim(-1.15, 1.15)
 ax.legend(loc="lower right", fontsize=10)
 ax.grid(alpha=0.25)
 
-fig.suptitle("Sigmoid vs tanh：两种 S 形激活函数，分工完全不同", fontsize=15, weight="bold")
 output = Path(__file__).resolve().parent / "tanh_sigmoid_curves.png"
 fig.savefig(output, bbox_inches="tight")
 print(f"saved to {output}")

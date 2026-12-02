@@ -78,7 +78,6 @@ ax_top.text(0.09, 0.10,
             f"Wxh =\n{np.array2string(Wxh, precision=2)}\nWhh =\n{np.array2string(Whh, precision=2)}\nb = {fmt(b)}",
             fontsize=8.6, color="#555555", family="monospace", va="top")
 
-ax_top.set_title("RNN Cell 单步计算：一个具体的数值例子（处理 Token \u201cAI\u201d）", fontsize=13.5, weight="bold")
 
 # ---------- 下半部分：柱状图，直观看 tanh 的压缩效果 ----------
 dims = ["dim 1", "dim 2"]

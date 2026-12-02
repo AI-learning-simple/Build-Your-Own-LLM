@@ -68,7 +68,6 @@ for ax in (ax_fk, ax_ik):
     ax.set_ylabel("世界坐标 y")
     ax.grid(alpha=0.18)
 
-fig.suptitle("Joint Space 与 Task Space 由运动学连接", fontsize=15, weight="bold")
 output = Path(__file__).resolve().parent / "planar_arm_kinematics.png"
 fig.savefig(output, bbox_inches="tight")
 print(f"saved to {output}")

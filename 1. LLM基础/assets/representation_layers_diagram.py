@@ -56,7 +56,6 @@ for (l0, r0), (l1, r1) in zip(edges[:-1], edges[1:]):
 ax.set_xlim(-0.2, 15.2)
 ax.set_ylim(-0.36, 0.46)
 ax.axis("off")
-ax.set_title("Token 的表示随层数逐层演变", fontsize=10, weight="bold", pad=2)
 
 output = Path(__file__).resolve().parent / "representation_layers_diagram.png"
 fig.savefig(output, bbox_inches="tight")

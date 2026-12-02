@@ -130,10 +130,8 @@ ax.text(13.5, -3.15,
         ha="center", va="top", fontsize=7.8, color="#555555", clip_on=False)
 
 ax.set_xlim(-0.2, 29.2)
-ax.set_ylim(-3.7, 3.3)  # 必须覆盖头 1 标签顶(~2.9)，否则总标题会与超界内容重叠
+ax.set_ylim(-3.7, 3.3)  # 必须覆盖头 1 标签顶(~2.9)，否则标签会被裁掉
 ax.axis("off")
-ax.set_title("Multi-Head 的维度拆分与合并（玩具例子：d_model=4、H=2、d_head=2）",
-             fontsize=11.5, weight="bold", pad=6)
 
 output = Path(__file__).resolve().parent / "multi_head_dim_split_merge_diagram.png"
 fig.savefig(output, bbox_inches="tight")

@@ -71,7 +71,6 @@ ax_line.set_title("Hidden State 随 Token 不断更新\n——每一步都带着
 ax_line.legend(loc="lower left", fontsize=9)
 ax_line.grid(alpha=0.25)
 
-fig.suptitle('Unrolling 数值示例：句子 "I love AI today" 的 Hidden State 演变', fontsize=14.5, weight="bold")
 output = Path(__file__).resolve().parent / "rnn_hidden_state_evolution.png"
 fig.savefig(output, bbox_inches="tight")
 print(f"saved to {output}")

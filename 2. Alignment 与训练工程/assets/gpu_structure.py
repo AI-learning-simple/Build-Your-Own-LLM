@@ -2,7 +2,7 @@
 """生成 GPU 内部结构层级图：GPU → SM → Warp / CUDA Core / Tensor Core。
 
 图分三栏：左侧 GPU 芯片里的多个 SM；中间放大一个 SM 的内部；右侧概念对照。
-生成后做程序化几何自检：文字之间、文字与图形、标题与内容三组重叠检查。
+生成后做程序化几何自检：文字之间、文字与图形两组重叠检查。
 """
 from pathlib import Path
 
@@ -40,8 +40,8 @@ C_TENSOR_BG = "#F3E9F1"
 C_MEM_BG = "#ECEFF2"
 C_MEM_EDGE = "#8494A3"
 
-fig, ax = plt.subplots(figsize=(14.2, 8.4), dpi=180)
-ax.set_xlim(0.014, 0.714)
+fig, ax = plt.subplots(figsize=(14.4, 10.2), dpi=180)
+ax.set_xlim(0, 1)
 ax.set_ylim(0, 1)
 ax.axis("off")
 
@@ -71,91 +71,98 @@ def add_rect(name, xy, w, h, fc, ec, lw=1.0, z=2):
     return p
 
 
-add_text("title", 0.360, 0.965, "GPU 内部结构：SM、Warp、CUDA Core、Tensor Core 的关系",
-         ha="center", va="center", fontsize=18, weight="bold", color="#222222")
-add_text("subtitle", 0.360, 0.915,
-         "GPU 由许多 SM 组成；Warp 是线程的组织与调度方式，CUDA Core / Tensor Core 是真正干活的硬件单元",
-         ha="center", va="center", fontsize=10.5, color="#555555")
-
 # ---------- 左栏：GPU 芯片，内部多个 SM ----------
-add_box("gpu", (0.030, 0.330), 0.270, 0.510, C_GPU, C_GPU_EDGE, lw=2.2, radius=0.020)
-add_text("gpu_label", 0.165, 0.795, "GPU 芯片", ha="center", va="center",
+add_box("gpu", (0.015, 0.340), 0.240, 0.560, C_GPU, C_GPU_EDGE, lw=2.2, radius=0.020)
+add_text("gpu_label", 0.135, 0.880, "GPU 芯片", ha="center", va="center",
          fontsize=13, weight="bold", color=C_GPU_EDGE)
-add_text("gpu_sub", 0.165, 0.768, "由大量 SM 组成（车间群）", ha="center", va="center",
+add_text("gpu_sub", 0.135, 0.853, "由大量 SM 组成", ha="center", va="center",
          fontsize=9.2, color="#555555")
 
-sm_xs = [0.046, 0.131, 0.216]
-sm_ys = [0.640, 0.520, 0.400]
+sm_xs = [0.030, 0.105, 0.180]
+sm_ys = [0.700, 0.560, 0.420]
 for row, y in enumerate(sm_ys):
     for col, x in enumerate(sm_xs):
         idx = row * 3 + col
         focus = (idx == 4)
-        add_rect(f"sm_{idx}", (x, y), 0.069, 0.098,
+        add_rect(f"sm_{idx}", (x, y), 0.066, 0.110,
                  C_SM_FOCUS if focus else C_SM,
                  C_WARP if focus else C_SM_EDGE,
                  lw=2.4 if focus else 1.2)
-        add_text(f"sm_{idx}_label", x + 0.0345, y + 0.049, "SM",
+        add_text(f"sm_{idx}_label", x + 0.033, y + 0.055, "SM",
                  ha="center", va="center", fontsize=10.5,
                  weight="bold" if focus else "normal",
                  color=C_WARP if focus else C_GPU_EDGE)
-add_text("gpu_foot", 0.165, 0.360, "橙框的 SM 放大到中间 →", ha="center", va="center",
+add_text("gpu_foot", 0.135, 0.375, "橙框的 SM 放大到右边 →", ha="center", va="center",
          fontsize=9.5, color=C_WARP)
 
-# ---------- 中栏：一个 SM 放大 ----------
-add_box("sm_big", (0.345, 0.330), 0.345, 0.510, "#FAFCFE", C_SM_EDGE, lw=2.2, radius=0.020)
-add_text("sm_big_label", 0.517, 0.795, "一个 SM（车间）", ha="center", va="center",
-         fontsize=13, weight="bold", color=C_GPU_EDGE)
-add_text("sm_big_sub", 0.517, 0.758, "有自己的调度器、计算核心、寄存器与片上缓存",
+# ---------- 右栏：一个 SM 放大，内含 4 个子分区 ----------
+add_box("sm_big", (0.285, 0.340), 0.700, 0.560, "#FAFCFE", C_SM_EDGE, lw=2.2, radius=0.020)
+add_text("sm_big_label", 0.635, 0.880, "一个 SM（车间）= 4 个子分区 + 共享的片上存储",
+         ha="center", va="center", fontsize=13, weight="bold", color=C_GPU_EDGE)
+add_text("sm_big_sub", 0.635, 0.853,
+         "同时驻留多个 warp（A100/H100 每 SM 最多 64 个 warp = 2048 个线程），通常按编号轮流分给 4 个子分区",
          ha="center", va="center", fontsize=9.3, color="#555555")
 
-# Warp 调度器带
-add_box("warp_band", (0.365, 0.648), 0.305, 0.086, C_WARP_BG, C_WARP, lw=1.8, radius=0.010)
-add_text("warp_band_label", 0.517, 0.708,
-         "Warp 调度器（班组）：32 个线程一组",
-         ha="center", va="center", fontsize=9.8, weight="bold", color=C_WARP)
-add_text("warp_band_sub", 0.517, 0.674, "同一条指令同步发给组内线程（SIMT）",
-         ha="center", va="center", fontsize=8.6, color=C_WARP)
-
-# CUDA Core 与 Tensor Core 两块执行区
-add_box("cuda_zone", (0.365, 0.455), 0.145, 0.165, C_CUDA_BG, C_CUDA, lw=1.8, radius=0.010)
-add_text("cuda_zone_label", 0.4375, 0.594, "CUDA Core（工人）", ha="center", va="center",
-         fontsize=10, weight="bold", color=C_CUDA)
-for r in range(3):
-    for c in range(4):
-        add_rect(f"cuda_cell_{r}_{c}", (0.378 + c * 0.031, 0.482 + r * 0.030),
-                 0.024, 0.022, C_CUDA_BG, C_CUDA, lw=0.9)
-add_text("cuda_zone_sub", 0.4375, 0.468, "标量乘加 FMA", ha="center", va="center",
-         fontsize=9, color=C_CUDA)
-
-add_box("tensor_zone", (0.525, 0.455), 0.145, 0.165, C_TENSOR_BG, C_TENSOR, lw=1.8, radius=0.010)
-add_text("tensor_zone_label", 0.5975, 0.594, "Tensor Core（专用线）", ha="center", va="center",
-         fontsize=9.6, weight="bold", color=C_TENSOR)
-for r in range(2):
-    for c in range(2):
-        add_rect(f"tensor_cell_{r}_{c}", (0.548 + c * 0.052, 0.500 + r * 0.043),
-                 0.044, 0.033, C_TENSOR_BG, C_TENSOR, lw=1.0)
-add_text("tensor_zone_sub", 0.5975, 0.468, "小块矩阵乘加 MMA", ha="center", va="center",
-         fontsize=9, color=C_TENSOR)
-
-# 从调度器指向两类执行单元的箭头
-ax.annotate("", xy=(0.4375, 0.622), xytext=(0.4375, 0.648),
-            arrowprops=dict(arrowstyle="-|>", color=C_WARP, lw=1.6), zorder=4)
-ax.annotate("", xy=(0.5975, 0.622), xytext=(0.5975, 0.648),
-            arrowprops=dict(arrowstyle="-|>", color=C_WARP, lw=1.6), zorder=4)
+PART_W, PART_H = 0.325, 0.200
+part_xy = [(0.305, 0.625), (0.640, 0.625), (0.305, 0.405), (0.640, 0.405)]
+for k, (x0, y0) in enumerate(part_xy):
+    add_box(f"part_{k}", (x0, y0), PART_W, PART_H, "#FFFFFF", C_SM_EDGE, lw=1.4, radius=0.008)
+    add_text(f"part_{k}_label", x0 + 0.012, y0 + 0.180, f"子分区 {k}",
+             ha="left", va="center", fontsize=9.5, weight="bold", color=C_GPU_EDGE)
+    # Warp 调度器
+    add_rect(f"sched_{k}", (x0 + 0.010, y0 + 0.118), 0.305, 0.040, C_WARP_BG, C_WARP, lw=1.4)
+    add_text(f"sched_{k}_label", x0 + 0.1625, y0 + 0.138,
+             "Warp 调度器：每周期挑 1 个就绪 warp，发射 1 条指令",
+             ha="center", va="center", fontsize=8.4, weight="bold", color=C_WARP)
+    # 驻留 warp 池：子分区 k 拿到 warp k, k+4, k+8, ...
+    for i in range(4):
+        add_rect(f"chip_{k}_{i}", (x0 + 0.010 + i * 0.046, y0 + 0.066), 0.040, 0.034,
+                 C_WARP, "#C96A0A", lw=1.0)
+        add_text(f"chip_{k}_{i}_label", x0 + 0.010 + i * 0.046 + 0.020, y0 + 0.083,
+                 f"W{k + 4 * i}", ha="center", va="center", fontsize=8.2,
+                 weight="bold", color="white")
+    add_text(f"pool_{k}_label", x0 + 0.200, y0 + 0.083, "… 共至多 16 个 warp",
+             ha="left", va="center", fontsize=8.2, color=C_WARP)
+    # 执行单元
+    add_rect(f"cuda_{k}", (x0 + 0.010, y0 + 0.010), 0.185, 0.044, C_CUDA_BG, C_CUDA, lw=1.4)
+    add_text(f"cuda_{k}_label", x0 + 0.1025, y0 + 0.032, "CUDA Core（标量 FMA）",
+             ha="center", va="center", fontsize=8.6, weight="bold", color=C_CUDA)
+    add_rect(f"tensor_{k}", (x0 + 0.205, y0 + 0.010), 0.110, 0.044,
+             C_TENSOR_BG, C_TENSOR, lw=1.4)
+    add_text(f"tensor_{k}_label", x0 + 0.260, y0 + 0.032, "Tensor Core（MMA）",
+             ha="center", va="center", fontsize=8.2, weight="bold", color=C_TENSOR)
 
 # 片上存储
-add_box("mem_zone", (0.365, 0.365), 0.305, 0.062, C_MEM_BG, C_MEM_EDGE, lw=1.3, radius=0.008)
-add_text("mem_label_1", 0.517, 0.408, "寄存器文件：每线程私有",
-         ha="center", va="center", fontsize=9.0, color="#4A5763")
-add_text("mem_label_2", 0.517, 0.383, "共享内存 / L1：block 内共享",
+add_rect("mem_zone", (0.305, 0.355), 0.660, 0.040, C_MEM_BG, C_MEM_EDGE, lw=1.3)
+add_text("mem_label", 0.635, 0.375,
+         "每个子分区有自己的寄存器堆（线程私有）；4 个子分区共享 共享内存 / L1（block 内共享）",
          ha="center", va="center", fontsize=9.0, color="#4A5763")
 
+# ---------- 底部：放大看线程 ----------
+add_box("thread_panel", (0.015, 0.110), 0.970, 0.200, "#FFFDF8", C_WARP, lw=1.6, radius=0.012)
+add_text("thread_panel_title", 0.500, 0.288,
+         "放大看线程：一个 block（例：128 个线程）按 32 个一组切成 4 个 warp，分到 4 个子分区",
+         ha="center", va="center", fontsize=11, weight="bold", color=C_WARP)
+for i in range(4):
+    bx = 0.030 + i * 0.240
+    add_box(f"warp_box_{i}", (bx, 0.135), 0.225, 0.120, C_WARP_BG, C_WARP, lw=1.4, radius=0.008)
+    add_text(f"warp_box_{i}_label", bx + 0.1125, 0.240,
+             f"Warp {i}：线程 {32 * i}~{32 * i + 31}",
+             ha="center", va="center", fontsize=9.2, weight="bold", color=C_WARP)
+    for r in range(2):
+        for c in range(16):
+            add_rect(f"thr_{i}_{r}_{c}", (bx + 0.0125 + c * 0.0125, 0.190 - r * 0.025),
+                     0.0115, 0.021, C_WARP, "#C96A0A", lw=0.6)
+    add_text(f"warp_box_{i}_foot", bx + 0.1125, 0.148,
+             f"→ 分到子分区 {i}，32 线程共用一条指令流",
+             ha="center", va="center", fontsize=8.2, color="#7A4A10")
+
 # ---------- 底部：层级串联 ----------
-add_text("chain", 0.360, 0.225,
-         "GPU  →  多个 SM  →  SM 内用 Warp 调度 32 线程  →  线程在 CUDA Core 或 Tensor Core 上执行",
-         ha="center", va="center", fontsize=12, weight="bold", color="#333333")
-add_text("note", 0.360, 0.170,
-         "注意：Warp 与 block 是线程组织方式，不是物理芯片；block 的所有线程都在同一个 SM 上运行。",
+add_text("chain", 0.500, 0.068,
+         "GPU  →  多个 SM  →  SM 内 4 个子分区  →  调度器每周期选 1 个 warp  →  其 32 个线程在 CUDA Core / Tensor Core 上执行",
+         ha="center", va="center", fontsize=11.5, weight="bold", color="#333333")
+add_text("note", 0.500, 0.030,
+         "注意：warp 与 block 都是线程的组织方式，不是硬件单元；一个 block 的所有线程都在同一个 SM 上运行。",
          ha="center", va="center", fontsize=10, color="#666666")
 
 # ================= 程序化几何自检 =================
@@ -212,26 +219,13 @@ for tname, tb in text_boxes:
                 tb.y0 < sb.y0 - tol or tb.y1 > sb.y1 + tol):
             problems.append(f"[文字溢出所属框] {tname} 超出 {smallest}")
 
-# 3) 标题与内容：标题/副标题 bbox 不得与任何非标题文字重叠，且必须位于内容区上方
-title_names = {"title", "subtitle"}
-title_bottom = min(b.y0 for n, b in text_boxes if n in title_names)
-content_top = max(b.y1 for n, b in text_boxes if n not in title_names)
-if title_bottom < content_top:
-    problems.append(f"[标题与内容] 标题区下沿 {title_bottom:.1f}px 低于内容区上沿 {content_top:.1f}px")
-for n1, b1 in text_boxes:
-    if n1 not in title_names:
-        continue
-    for n2, b2 in text_boxes:
-        if n2 not in title_names and overlaps(b1, b2):
-            problems.append(f"[标题与内容] {n1} ↔ {n2}")
-
 if problems:
     print("几何自检未通过：")
     for p in problems[:40]:
         print("  -", p)
     raise SystemExit(1)
 
-print(f"几何自检通过：{len(text_boxes)} 个文字、{len(rect_boxes)} 个图形块，三组检查均无重叠")
+print(f"几何自检通过：{len(text_boxes)} 个文字、{len(rect_boxes)} 个图形块，两组检查均无重叠（文字之间、文字与图形）")
 
 output = Path(__file__).resolve().parent / "gpu_structure.png"
 fig.savefig(output, bbox_inches="tight", facecolor="white")

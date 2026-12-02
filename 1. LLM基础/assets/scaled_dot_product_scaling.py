@@ -112,7 +112,6 @@ for xi, (r, s) in enumerate(zip(softmax_raw, softmax_scaled)):
 ax_soft.legend(loc="upper right", fontsize=8.3)
 ax_soft.grid(axis="y", alpha=0.25)
 
-fig.suptitle("为什么要除以 √d_k：维度越高，点积越大，Softmax 越容易饱和", fontsize=15, weight="bold")
 output = Path(__file__).resolve().parent / "scaled_dot_product_scaling.png"
 fig.savefig(output, bbox_inches="tight")
 print(f"saved to {output}")

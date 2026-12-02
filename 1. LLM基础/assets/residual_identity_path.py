@@ -83,8 +83,6 @@ ax_bwd.set_title("反向：梯度会不会消失", fontsize=12.3, weight="bold")
 ax_bwd.legend(loc="lower left", fontsize=9.3, framealpha=0.95)
 ax_bwd.grid(alpha=0.3, which="both")
 
-fig.suptitle("残差连接：没有捷径时信息与梯度都指数衰减，恒等支路是一条不衰减的高速公路",
-             fontsize=14.5, weight="bold")
 output = Path(__file__).resolve().parent / "residual_identity_path.png"
 fig.savefig(output, bbox_inches="tight")
 print(f"saved to {output}")

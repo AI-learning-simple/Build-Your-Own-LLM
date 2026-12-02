@@ -52,7 +52,6 @@ ax_bar.set_title("回传 10 步之后：\n0.5¹⁰ ≈ 0.001，1.3¹⁰ ≈ 13.8
 ax_bar.tick_params(axis="x", labelsize=9)
 ax_bar.grid(axis="y", alpha=0.3, which="both")
 
-fig.suptitle("BPTT 的核心风险：反复乘同一个 Jacobian，指数级放大或缩小", fontsize=14.5, weight="bold")
 output = Path(__file__).resolve().parent / "bptt_gradient_scaling.png"
 fig.savefig(output, bbox_inches="tight")
 print(f"saved to {output}")

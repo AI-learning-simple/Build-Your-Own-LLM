@@ -240,8 +240,6 @@ for blocks in stages:
 ax.set_xlim(min(xs_all) - 1.5, max(xs_all) + 1.9)
 ax.set_ylim(bottom_y - 0.6, max(ys_all) + 1.9)
 ax.axis("off")
-ax.set_title("Multi-Head Attention 形状演变：把特征维切成 H 段，再把头折叠进批次",
-             fontsize=12.5, weight="bold", pad=10)
 
 output = Path(__file__).resolve().parent / "multi_head_batch_pack_diagram.png"
 fig.savefig(output, bbox_inches="tight")

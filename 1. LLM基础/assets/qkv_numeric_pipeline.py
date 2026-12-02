@@ -86,7 +86,6 @@ ax_out.set_ylabel("weighted value")
 ax_out.set_title(f"cat 的 C = [{output_vector[0]:.3f}, {output_vector[1]:.3f}]", weight="bold")
 ax_out.grid(axis="y", alpha=0.2)
 
-fig.suptitle("Q decides what to match, K is matched, V supplies the output", fontsize=13.5, weight="bold")
 output = Path(__file__).resolve().parent / "qkv_numeric_pipeline.png"
 fig.savefig(output, bbox_inches="tight")
 print(f"saved to {output}")

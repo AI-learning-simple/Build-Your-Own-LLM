@@ -67,7 +67,6 @@ ax.text(3.4, 0.78, "直接跳过", fontsize=8, color="#B33A3A", ha="center", wei
 ax.set_xlim(-0.6, 9.6)
 ax.set_ylim(-0.35, 1.0)
 ax.axis("off")
-ax.set_title("残差连接：实线走 Attention，虚线直接跳过", fontsize=9.5, weight="bold", pad=2)
 
 output = Path(__file__).resolve().parent / "residual_shortcut_diagram.png"
 fig.savefig(output, bbox_inches="tight")

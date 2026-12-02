@@ -61,7 +61,6 @@ ax_score.text(0.5, 0.96,
               "sleeping: nearly same direction\nlong vector: larger dot product, lower cosine",
               transform=ax_score.transAxes, va="top", ha="center", fontsize=9.5,
               bbox={"boxstyle": "round,pad=0.4", "facecolor": "#F5F5F5", "edgecolor": "#999999"})
-fig.suptitle("Dot product mixes direction with length; cosine removes the length factor", fontsize=15, weight="bold")
 output = Path(__file__).resolve().parent / "vector_similarity_geometry.png"
 fig.savefig(output, bbox_inches="tight")
 print(f"saved to {output}")

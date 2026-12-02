@@ -105,7 +105,6 @@ ax.text((pos["LN2"][0] + pos["DP2"][0]) / 2, y_label_bottom, "FFN 子层", fonts
 ax.set_xlim(-0.6, 16.2)
 ax.set_ylim(y_label_bottom - 0.2, y_bypass_top + 0.38)
 ax.axis("off")
-ax.set_title("完整的 Transformer Block：两条残差高速公路，各绕开各自的子层", fontsize=12.5, weight="bold", pad=6)
 
 output = Path(__file__).resolve().parent / "transformer_block_full_diagram.png"
 fig.savefig(output, bbox_inches="tight")

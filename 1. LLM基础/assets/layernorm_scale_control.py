@@ -75,8 +75,6 @@ ax_bar.set_title("示例 [100, 120, 140] → [-1.22, 0.00, 1.22]：\n顺序保�
 ax_bar.tick_params(axis="x", labelsize=9.3)
 ax_bar.grid(axis="y", alpha=0.3)
 
-fig.suptitle("Layer Normalization：控制逐层尺度，同时保留每个维度的大小关系",
-             fontsize=14.5, weight="bold")
 output = Path(__file__).resolve().parent / "layernorm_scale_control.png"
 fig.savefig(output, bbox_inches="tight")
 print(f"saved to {output}")

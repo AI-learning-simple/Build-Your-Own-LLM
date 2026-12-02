@@ -52,7 +52,6 @@ for (l0, r0), (l1, r1) in zip(edges[:-1], edges[1:]):
 ax.set_xlim(-0.5, 10.3)
 ax.set_ylim(-0.32, 0.42)
 ax.axis("off")
-ax.set_title("多个 Transformer Block 堆叠后接输出层", fontsize=9.5, weight="bold", pad=2)
 
 output = Path(__file__).resolve().parent / "block_stack_diagram.png"
 fig.savefig(output, bbox_inches="tight")

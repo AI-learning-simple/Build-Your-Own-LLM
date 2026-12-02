@@ -105,7 +105,6 @@ ax.scatter([0], [0], [loss_fn(0, 0)], color="gold", s=160, marker="*",
 ax.set_xlabel("参数 w1", labelpad=12)
 ax.set_ylabel("参数 w2", labelpad=12)
 ax.set_zlabel("Loss", labelpad=8)
-ax.set_title("梯度 = Loss 曲面上某一点最陡上升的方向\n梯度下降 = 沿着它的反方向，一步步走向 Loss 最小值", fontsize=13, pad=18)
 ax.view_init(elev=32, azim=-55)
 ax.legend(loc="upper left", fontsize=9.5, framealpha=0.9)
 

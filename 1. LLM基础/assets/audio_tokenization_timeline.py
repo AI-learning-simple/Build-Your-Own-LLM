@@ -88,7 +88,6 @@ for index, code in enumerate(codes):
 axes[4].set_xlabel("time (seconds)")
 axes[4].set_xlim(0, 1.2)
 
-fig.suptitle("Audio Tokenization: waveform -> frames -> features -> discrete Code IDs", fontsize=15, weight="bold")
 output = Path(__file__).resolve().parent / "audio_tokenization_timeline.png"
 fig.savefig(output, bbox_inches="tight")
 print(f"saved to {output}")

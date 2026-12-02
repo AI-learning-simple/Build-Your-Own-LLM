@@ -62,7 +62,6 @@ ax_update.text(0.5, 0.96, "Target = -1 + 0.9×5 = 3.5\nError = 3.5 - 2 = 1.5\nQ_
                transform=ax_update.transAxes, ha="center", va="top", fontsize=10,
                bbox={"boxstyle": "round,pad=0.35", "facecolor": "white", "edgecolor": "#999999"})
 
-fig.suptitle("强化学习公式最终都在回答：未来奖励如何折算到当前决策", fontsize=15, weight="bold")
 output = Path(__file__).resolve().parent / "rl_return_timeline.png"
 fig.savefig(output, bbox_inches="tight")
 print(f"saved to {output}")

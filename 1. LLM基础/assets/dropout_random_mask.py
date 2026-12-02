@@ -58,7 +58,6 @@ ax_avg.set_title("存活概率 0.6 × 放大 1.67 = 1.00：\n缩放保证的是�
 ax_avg.tick_params(axis="x", labelsize=9.3)
 ax_avg.grid(axis="y", alpha=0.3)
 
-fig.suptitle("Dropout：单次前向随机关闭，大量重复后期望保持不变", fontsize=14.5, weight="bold")
 output = Path(__file__).resolve().parent / "dropout_random_mask.png"
 fig.savefig(output, bbox_inches="tight")
 print(f"saved to {output}")

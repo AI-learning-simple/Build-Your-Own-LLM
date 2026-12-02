@@ -61,7 +61,6 @@ ax.text(3.2, 0.78, "残差", fontsize=8, color="#B33A3A", ha="center", weight="b
 ax.set_xlim(-0.6, 10.4)
 ax.set_ylim(-0.35, 1.0)
 ax.axis("off")
-ax.set_title("Attention 这条高速公路：实线经过 Attention，虚线直接绕开", fontsize=9.5, weight="bold", pad=2)
 
 output = Path(__file__).resolve().parent / "residual_highway_diagram.png"
 fig.savefig(output, bbox_inches="tight")

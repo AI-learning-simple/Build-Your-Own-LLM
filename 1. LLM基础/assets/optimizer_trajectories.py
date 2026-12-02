@@ -8,9 +8,18 @@ import matplotlib.font_manager as fm
 import matplotlib.pyplot as plt
 import numpy as np
 
-FONT_CANDIDATES = ["PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "WenQuanYi Micro Hei", "Source Han Sans SC"]
+FONT_CANDIDATES = ["PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "WenQuanYi Micro Hei", "Source Han Sans SC", "Arial Unicode MS", "STHeiti"]
+FONT_PATHS = ["/Library/Fonts/Arial Unicode.ttf", "/System/Library/Fonts/STHeiti Light.ttc",
+              "/System/Library/Fonts/Hiragino Sans GB.ttc", "C:/Windows/Fonts/msyh.ttc"]
+for font_path in FONT_PATHS:
+    if Path(font_path).exists():
+        fm.fontManager.addfont(font_path)
 available = {font.name for font in fm.fontManager.ttflist}
-plt.rcParams["font.family"] = next((name for name in FONT_CANDIDATES if name in available), "DejaVu Sans")
+font_name = next((name for name in FONT_CANDIDATES if name in available), None)
+if font_name is None:
+    installed_path = next((path for path in FONT_PATHS if Path(path).exists()), None)
+    font_name = fm.FontProperties(fname=installed_path).get_name() if installed_path else "DejaVu Sans"
+plt.rcParams["font.family"] = font_name
 plt.rcParams["axes.unicode_minus"] = False
 
 
@@ -64,11 +73,11 @@ def lr_schedule(step, total_steps=1000, warmup_steps=100, peak_lr=1e-3):
     progress = (step - warmup_steps) / (total_steps - warmup_steps)
     return peak_lr * 0.5 * (1 + np.cos(np.pi * progress))
 
-paths = {
-    "GD (lr=0.05)": (run_gd(), "#1F77B4"),
-    "Momentum (lr=0.05)": (run_momentum(), "#D95F02"),
-    "Adam (lr=0.01)": (run_adam(), "#2E8B57"),
-}
+paths = [
+    ("GD（lr=0.05）", run_gd(), "#1F77B4", (10, -16), 5),
+    ("Momentum（lr=0.05）", run_momentum(), "#D95F02", (12, -14), 3),
+    ("Adam（lr=0.01）", run_adam(), "#2E8B57", (-16, -20), 4),
+]
 
 fig, (ax_path, ax_lr) = plt.subplots(1, 2, figsize=(14, 5.8), dpi=170, constrained_layout=True)
 axis = np.linspace(-1.1, 1.1, 500)
@@ -78,15 +87,21 @@ levels = np.geomspace(0.002, 12, 18)
 contours = ax_path.contour(W0, W1, loss, levels=levels, cmap="Greys", linewidths=0.8)
 ax_path.clabel(contours, levels=levels[::3], inline=True, fontsize=7, fmt="%.2g")
 
-for name, (path, color) in paths.items():
-    ax_path.plot(path[:, 0], path[:, 1], "-o", color=color, linewidth=2.1, markersize=3.2, label=name)
+endpoint_labels = []
+for name, path, color, offset, z in paths:
+    ax_path.plot(path[:, 0], path[:, 1], "-o", color=color, linewidth=2.1,
+                 markersize=3.2, label=name, zorder=z)
     final = path[-1]
-    ax_path.annotate(f"({final[0]:.3f}, {final[1]:.3f})", final, xytext=(7, 6),
-                     textcoords="offset points", fontsize=8, color=color)
+    annotation = ax_path.annotate(
+        f"({final[0]:.3f}, {final[1]:.3f})", final, xytext=offset,
+        textcoords="offset points", fontsize=8, color=color, zorder=6,
+        bbox={"boxstyle": "round,pad=0.18", "facecolor": "white", "edgecolor": "none", "alpha": 0.92},
+    )
+    endpoint_labels.append((name, path, annotation))
 
-ax_path.scatter([0], [0], marker="*", s=170, color="#FFD23F", edgecolor="black", zorder=5, label="minimum")
-ax_path.set(xlabel="w0 (steep direction)", ylabel="w1 (flat direction)",
-            title="30 update steps on L = 10 w0^2 + 0.1 w1^2")
+ax_path.scatter([0], [0], marker="*", s=170, color="#FFD23F", edgecolor="black", zorder=5, label="最小值")
+ax_path.set(xlabel="w0（陡峭方向）", ylabel="w1（平缓方向）",
+            title="30 步更新：L = 10w0² + 0.1w1²")
 ax_path.set_aspect("equal")
 ax_path.grid(alpha=0.2)
 ax_path.legend(fontsize=8.5, loc="lower left")
@@ -94,18 +109,38 @@ ax_path.legend(fontsize=8.5, loc="lower left")
 steps = np.arange(1000)
 rates = np.array([lr_schedule(step) for step in steps])
 ax_lr.plot(steps, rates, color="#6A3D9A", linewidth=2.5)
-ax_lr.fill_between(steps[:101], rates[:101], alpha=0.22, color="#4C78A8", label="linear warmup")
-ax_lr.fill_between(steps[100:], rates[100:], alpha=0.18, color="#F58518", label="cosine decay")
+ax_lr.fill_between(steps[:101], rates[:101], alpha=0.22, color="#4C78A8", label="线性 Warmup")
+ax_lr.fill_between(steps[100:], rates[100:], alpha=0.18, color="#F58518", label="Cosine 衰减")
 ax_lr.axvline(100, color="#555555", linestyle="--", linewidth=1)
 ax_lr.scatter([0, 50, 100, 300, 600, 999], [lr_schedule(x) for x in [0, 50, 100, 300, 600, 999]],
               color="#6A3D9A", zorder=3)
 ax_lr.ticklabel_format(axis="y", style="sci", scilimits=(-3, -3))
-ax_lr.set(xlabel="training step", ylabel="learning rate",
-          title="Warmup + Cosine Decay (peak_lr = 1e-3)")
+ax_lr.set(xlabel="训练步数", ylabel="学习率",
+          title="Warmup + Cosine 衰减（峰值学习率 = 1e-3）")
 ax_lr.grid(alpha=0.25)
 ax_lr.legend()
 
-fig.suptitle("Optimization has two scales: parameter-space path and step-size schedule", fontsize=15, weight="bold")
+
+fig.canvas.draw()
+renderer = fig.canvas.get_renderer()
+legend_box = ax_path.get_legend().get_window_extent(renderer=renderer)
+problems = []
+for name, path, annotation in endpoint_labels:
+    box = annotation.get_window_extent(renderer=renderer)
+    for px, py in ax_path.transData.transform(path):
+        if box.x0 - 2 <= px <= box.x1 + 2 and box.y0 - 2 <= py <= box.y1 + 2:
+            problems.append(f"{name} 的终点标注压住了轨迹")
+            break
+    if (box.x0 < legend_box.x1 and legend_box.x0 < box.x1 and
+            box.y0 < legend_box.y1 and legend_box.y0 < box.y1):
+        problems.append(f"{name} 的终点标注与图例重叠")
+if problems:
+    print("自检未通过：")
+    for problem in problems:
+        print("  -", problem)
+    raise SystemExit(1)
+print("自检通过：3 个终点标注均未压住轨迹或图例")
+
 output = Path(__file__).resolve().parent / "optimizer_trajectories.png"
 fig.savefig(output, bbox_inches="tight")
 print(f"saved to {output}")

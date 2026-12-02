@@ -93,8 +93,6 @@ ax.text(6.3, -1.75,
 ax.set_xlim(-0.3, 13.6)
 ax.set_ylim(-2.5, 1.6)
 ax.axis("off")
-ax.set_title("Multi-Head Attention 完整流程：H 个头并行计算，拼接后过输出投影 W_O",
-             fontsize=12.5, weight="bold", pad=8)
 
 output = Path(__file__).resolve().parent / "multi_head_full_pipeline_diagram.png"
 fig.savefig(output, bbox_inches="tight")

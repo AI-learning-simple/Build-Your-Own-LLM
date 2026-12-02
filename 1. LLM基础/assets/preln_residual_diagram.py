@@ -62,7 +62,6 @@ ax.text(4.6, 0.78, "恒等支路", fontsize=8, color="#B33A3A", ha="center", wei
 ax.set_xlim(-0.6, 11.2)
 ax.set_ylim(-0.35, 1.0)
 ax.axis("off")
-ax.set_title("Pre-LN 结构：先归一化，再计算；虚线恒等支路绕过整个子层", fontsize=9.5, weight="bold", pad=2)
 
 output = Path(__file__).resolve().parent / "preln_residual_diagram.png"
 fig.savefig(output, bbox_inches="tight")

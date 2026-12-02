@@ -73,7 +73,6 @@ ax.set_title('第十三节：问 "Alice 在哪工作？"\nOutput Gate 让"北京
 ax.legend(loc="upper center", fontsize=8.3)
 ax.grid(axis="y", alpha=0.25)
 
-fig.suptitle('LSTM 三个门的完整数值示例（笔记本例子："Alice、教授、北京大学、天气很好"）', fontsize=15, weight="bold")
 output = Path(__file__).resolve().parent / "lstm_gates_numeric.png"
 fig.savefig(output, bbox_inches="tight")
 print(f"saved to {output}")

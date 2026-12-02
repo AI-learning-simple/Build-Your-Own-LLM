@@ -61,7 +61,6 @@ fig.text(0.5, 0.055,
          f"full 4D dot products: (2, 5) = {dot_2_5:.6f}, (102, 105) = {dot_102_105:.6f}",
          ha="center", fontsize=11,
          bbox={"boxstyle": "round,pad=0.45", "facecolor": "#F4F4F4", "edgecolor": "#888888"})
-fig.suptitle("RoPE rotates each dimension pair; the relative rotation depends on position difference", fontsize=14.5, weight="bold")
 output = Path(__file__).resolve().parent / "rope_rotation_geometry.png"
 fig.savefig(output, bbox_inches="tight")
 print(f"saved to {output}")

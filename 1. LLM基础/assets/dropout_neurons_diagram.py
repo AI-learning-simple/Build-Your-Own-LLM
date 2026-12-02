@@ -83,8 +83,6 @@ ax.text(8.5, bus_bot_y - 0.14, "扇入", fontsize=7.5, color="#666666", ha="cent
 ax.set_xlim(-0.6, 9.6)
 ax.set_ylim(bus_bot_y - 0.35, bus_top_y + 0.32)
 ax.axis("off")
-ax.set_title("Dropout：随机关闭部分神经元（● 实心=正常工作，○ 虚线=本次被关闭）",
-             fontsize=9.3, weight="bold", pad=2)
 
 output = Path(__file__).resolve().parent / "dropout_neurons_diagram.png"
 fig.savefig(output, bbox_inches="tight")

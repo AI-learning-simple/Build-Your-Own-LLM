@@ -117,8 +117,6 @@ stage_bracket(ax, 11.9, 16.95, yb, "第 2 步：取内容——只用 V 表（C 
 ax.set_xlim(-0.3, 17.3)
 ax.set_ylim(-2.35, 1.6)
 ax.axis("off")
-ax.set_title("Scaled Dot-Product Attention 完整流程：先备料、再打分、最后取内容",
-             fontsize=12.5, weight="bold", pad=8)
 
 output = Path(__file__).resolve().parent / "attention_full_pipeline_diagram.png"
 fig.savefig(output, bbox_inches="tight")

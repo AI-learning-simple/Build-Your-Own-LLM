@@ -57,7 +57,6 @@ ax_img.text(0.5, 0.06, "X=(420-320)×2.5/500=0.5m\nY=(240-240)×2.5/500=0m",
             transform=ax_img.transAxes, ha="center", fontsize=11, weight="bold",
             bbox={"boxstyle": "round,pad=0.35", "facecolor": "white", "edgecolor": "#999999"})
 
-fig.suptitle("反投影：像素偏移按深度和焦距换算为真实空间偏移", fontsize=15, weight="bold")
 output = Path(__file__).resolve().parent / "camera_backprojection.png"
 fig.savefig(output, bbox_inches="tight")
 print(f"saved to {output}")
