@@ -37,6 +37,8 @@ C_CUDA = "#54A24B"
 C_CUDA_BG = "#E7F3E5"
 C_TENSOR = "#B279A2"
 C_TENSOR_BG = "#F3E9F1"
+C_LDST = "#5F7D95"
+C_LDST_BG = "#EEF3F7"
 C_MEM_BG = "#ECEFF2"
 C_MEM_EDGE = "#8494A3"
 
@@ -123,14 +125,18 @@ for k, (x0, y0) in enumerate(part_xy):
                  weight="bold", color="white")
     add_text(f"pool_{k}_label", x0 + 0.200, y0 + 0.083, "… 共至多 16 个 warp",
              ha="left", va="center", fontsize=8.2, color=C_WARP)
-    # 执行单元
-    add_rect(f"cuda_{k}", (x0 + 0.010, y0 + 0.010), 0.185, 0.044, C_CUDA_BG, C_CUDA, lw=1.4)
-    add_text(f"cuda_{k}_label", x0 + 0.1025, y0 + 0.032, "CUDA Core（标量 FMA）",
-             ha="center", va="center", fontsize=8.6, weight="bold", color=C_CUDA)
-    add_rect(f"tensor_{k}", (x0 + 0.205, y0 + 0.010), 0.110, 0.044,
+    # 执行单元：计算单元与访存单元并列
+    add_rect(f"cuda_{k}", (x0 + 0.010, y0 + 0.010), 0.132, 0.044, C_CUDA_BG, C_CUDA, lw=1.4)
+    add_text(f"cuda_{k}_label", x0 + 0.076, y0 + 0.032, "CUDA Core（FMA）",
+             ha="center", va="center", fontsize=8.0, weight="bold", color=C_CUDA)
+    add_rect(f"ldst_{k}", (x0 + 0.148, y0 + 0.010), 0.070, 0.044,
+             C_LDST_BG, C_LDST, lw=1.4)
+    add_text(f"ldst_{k}_label", x0 + 0.183, y0 + 0.032, "LD/ST",
+             ha="center", va="center", fontsize=8.0, weight="bold", color=C_LDST)
+    add_rect(f"tensor_{k}", (x0 + 0.224, y0 + 0.010), 0.091, 0.044,
              C_TENSOR_BG, C_TENSOR, lw=1.4)
-    add_text(f"tensor_{k}_label", x0 + 0.260, y0 + 0.032, "Tensor Core（MMA）",
-             ha="center", va="center", fontsize=8.2, weight="bold", color=C_TENSOR)
+    add_text(f"tensor_{k}_label", x0 + 0.2695, y0 + 0.032, "Tensor Core",
+             ha="center", va="center", fontsize=8.0, weight="bold", color=C_TENSOR)
 
 # 片上存储
 add_rect("mem_zone", (0.305, 0.355), 0.660, 0.040, C_MEM_BG, C_MEM_EDGE, lw=1.3)
@@ -162,7 +168,7 @@ add_text("chain", 0.500, 0.068,
          "GPU  →  多个 SM  →  SM 内 4 个子分区  →  调度器每周期选 1 个 warp  →  其 32 个线程在 CUDA Core / Tensor Core 上执行",
          ha="center", va="center", fontsize=11.5, weight="bold", color="#333333")
 add_text("note", 0.500, 0.030,
-         "注意：warp 与 block 都是线程的组织方式，不是硬件单元；一个 block 的所有线程都在同一个 SM 上运行。",
+         "warp 与 block 都是线程的组织方式，不是硬件单元；一个 block 的所有线程都在同一个 SM 上运行。",
          ha="center", va="center", fontsize=10, color="#666666")
 
 # ================= 程序化几何自检 =================

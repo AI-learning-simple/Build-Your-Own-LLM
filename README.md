@@ -74,7 +74,7 @@ AI 知识地图、全书学习路线、环境准备（国内网络与硬件门�
 
 ### 2. 模型对齐（Alignment）与训练工程
 
-> 从基础模型（Base Model）到现代 AI 助手：监督微调（SFT）、基于人类反馈的强化学习（RLHF）、直接偏好优化（DPO）、组相对策略优化（GRPO）、智能体强化学习（Agentic RL），以及支撑这一切的图形处理器（GPU）、训练和推理工程。专业术语首次出现时同时给出中英文，完整对照表见第 14 章附录。
+> 从基础模型（Base Model）到现代 AI 助手：监督微调（SFT）、基于人类反馈的强化学习（RLHF）、直接偏好优化（DPO）、组相对策略优化（GRPO）、智能体强化学习（Agentic RL），以及支撑这一切的图形处理器（GPU）、训练和推理工程。专业术语首次出现时同时给出中英文，完整对照表见第 13 章附录。
 
 | 章 | 标题 | 核心知识点 |
 |---|---|---|
@@ -88,10 +88,9 @@ AI 知识地图、全书学习路线、环境准备（国内网络与硬件门�
 | 8 | 安全对齐（Safety Alignment）——风险边界与多层防护 | 越狱（Jailbreak）、护栏（Guardrail）、输入输出安全审核 |
 | 9 | 图形处理器（GPU）基础与算子——训练与推理的硬件基础 | 流式多处理器/张量核心（SM/Tensor Core）、高带宽内存/片上缓存（HBM/SRAM）、算子融合、Triton 实战 |
 | 10 | 大模型训练栈（LLM Training Stack）——现代大模型训练工程 | 并行策略（数据/张量/流水线并行 Data/Tensor/Pipeline Parallel）、零冗余优化器（ZeRO）、Accelerate + DeepSpeed |
-| 11 | 大模型推理机制（Inference Mechanisms）——KV Cache、批处理、量化与解码 | 预填充/解码、TTFT/TPOT/ITL、键值缓存（KV Cache）显存构成、连续批处理（Continuous Batching）、分页注意力（PagedAttention）、量化（Quantization）、温度/Top-k/Top-p 解码；11.1 vLLM 服务端并发实战、11.2 本地量化推理实战 |
-| 12 | 推理服务系统（Inference Serving）——调度、并行与部署 | goodput 与 p99、调度/抢占、张量/流水线/专家并行（TP/PP/EP）、chunked prefill、PD 分离、前缀缓存、投机解码、长上下文、引擎与运维 |
-| 13 | 大模型评测（LLM Evaluation）——评价方法与局限 | 困惑度（Perplexity）、基准测试（Benchmark）、竞技场（Arena）、大模型评审（LLM-as-a-Judge）、分类与拒识指标（mF1、ECE、AUROC） |
-| 14 | 第二部分总结——从基础模型到现代 AI 助手 | 完整知识地图与第二部分术语对照表 |
+| 11 | 大模型推理（Inference）——从 KV Cache 到推理服务系统 | 预填充/解码、TTFT/TPOT/ITL、键值缓存（KV Cache）显存构成、连续批处理（Continuous Batching）、分页注意力（PagedAttention）、量化（Quantization）、温度/Top-k/Top-p 解码；goodput 与 p99、调度/抢占、张量/流水线/专家并行（TP/PP/EP）、chunked prefill、PD 分离、前缀缓存、投机解码、长上下文、引擎与运维；11.1 vLLM 服务端并发实战、11.2 本地量化推理实战 |
+| 12 | 大模型评测（LLM Evaluation）——评价方法与局限 | 困惑度（Perplexity）、基准测试（Benchmark）、竞技场（Arena）、大模型评审（LLM-as-a-Judge）、分类与拒识指标（mF1、ECE、AUROC） |
+| 13 | 第二部分总结——从基础模型到现代 AI 助手 | 完整知识地图与第二部分术语对照表 |
 
 ---
 

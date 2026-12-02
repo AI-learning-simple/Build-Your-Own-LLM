@@ -116,7 +116,9 @@ def fig_memory_budget():
     segments = [
         (0.08, 0.125, "参数 BF16\n2P = 140 GB", "#DCEBFA", BLUE),
         (0.205, 0.125, "梯度 BF16\n2P = 140 GB", "#E7F3E5", GREEN),
-        (0.33, 0.535, "FP32 主权重 + Adam 一阶矩 + 二阶矩\n12P = 840 GB", "#FFF0D9", ORANGE),
+        (0.330, 0.1757, "FP32 主权重\n4P = 280 GB", "#FFF0D9", ORANGE),
+        (0.5097, 0.1757, "Adam 一阶矩\n4P = 280 GB", "#FFE2BC", ORANGE),
+        (0.6893, 0.1757, "Adam 二阶矩\n4P = 280 GB", "#FFD3A0", ORANGE),
     ]
     for x, w, label, fc, ec in segments:
         c.rect(x, 0.52, w, 0.16, fc, ec, label[:12], lw=1.8)
