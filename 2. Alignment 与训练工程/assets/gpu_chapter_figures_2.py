@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """第 9 章补充配图（第二批）：16P 显存账本、算子融合 before/after、
-FlashAttention 分块、BF16 截断/舍入位宽。每张做几何自检并裁白边。"""
+FlashAttention 分块、浮点格式的位分配与转换。每张做几何自检并裁白边。"""
 from pathlib import Path
 
 import matplotlib
@@ -54,15 +54,16 @@ class Canvas:
         self.rects.append((name or f"box{len(self.rects)}", p))
         return p
 
-    def rect(self, x, y, w, h, fc, ec, name=None, lw=1.0, z=2):
-        p = Rectangle((x, y), w, h, facecolor=fc, edgecolor=ec, linewidth=lw, zorder=z)
+    def rect(self, x, y, w, h, fc, ec, name=None, lw=1.0, z=2, hatch=None, ls="-"):
+        p = Rectangle((x, y), w, h, facecolor=fc, edgecolor=ec, linewidth=lw,
+                      zorder=z, hatch=hatch, linestyle=ls)
         self.ax.add_patch(p)
         self.rects.append((name or f"rect{len(self.rects)}", p))
         return p
 
-    def arrow(self, xy, xytext, color=ORANGE, lw=1.6):
+    def arrow(self, xy, xytext, color=ORANGE, lw=1.6, style="-|>"):
         self.ax.annotate("", xy=xy, xytext=xytext,
-                         arrowprops=dict(arrowstyle="-|>", color=color, lw=lw), zorder=5)
+                         arrowprops=dict(arrowstyle=style, color=color, lw=lw), zorder=5)
 
     def save(self, filename):
         self.fig.canvas.draw()
@@ -199,46 +200,85 @@ def fig_flashattn():
     c.save("flashattn_tiling.png")
 
 
-# ---------- 图 9：BF16 截断 vs 舍入 ----------
-def fig_bf16_bits():
-    c = Canvas(11.0, 5.6)
-    rows = [
-        (0.78, "FP32", 1, 8, 23, "#DCEBFA", BLUE),
-        (0.62, "TF32", 1, 8, 10, "#F3E9F1", PURPLE),
-        (0.46, "FP16", 1, 5, 10, "#E7F3E5", GREEN),
-    ]
-    x0, total = 0.20, 32
-    c.text(0.08, 0.885, "窄条 = 符号位（1 位）", 8.4, "normal", GRAY)
-    for y, name, s, e, m, fc, ec in rows:
-        widths = [s / total * 0.68, e / total * 0.68, m / total * 0.68]
-        x = x0
-        for i, (w, lbl, c2) in enumerate(zip(widths, ["符号", "指数", "尾数"],
-                                             [("#E8EAEC", GRAY), ("#FFF0D9", ORANGE), (fc, ec)])):
-            c.rect(x, y, w, 0.10, c2[0], c2[1], f"{name}{lbl}", lw=1.2)
-            if i > 0:
-                c.text(x + w / 2, y + 0.05, lbl, 8.2, "normal", DARK)
-            x += w
-        c.text(0.14, y + 0.05, name, 10.5, "bold", ec, ha="right")
-        c.text(0.92, y + 0.05, f"1+{e}+{m}", 9.2, "normal", DARK)
-    y = 0.30
-    x = x0
-    for w, lbl, fc, ec in [(1 / 32 * 0.68, "1", "#E8EAEC", GRAY),
-                            (8 / 32 * 0.68, "8", "#FFF0D9", ORANGE),
-                            (7 / 32 * 0.68, "7", "#FCEDED", RED)]:
-        c.rect(x, y, w, 0.10, fc, ec, f"bf16{lbl}", lw=1.4)
-        c.text(x + w / 2, y + 0.05, lbl, 8.6, "bold", DARK)
-        x += w
-    c.text(0.14, y + 0.05, "BF16", 10.5, "bold", RED, ha="right")
-    c.text(0.92, y + 0.05, "指数 8 位与 FP32 相同", 8.8, "normal", DARK)
-    c.text(0.50, 0.23, "低 16 位尾数被丢掉：截断会偏向零；四舍五入（round-to-nearest-even）可能产生进位",
-           9.4, "bold", DARK)
-    c.box(0.10, 0.06, 0.80, 0.11, "#F7F9FB", GRAY, "foot")
-    c.text(0.50, 0.115, "格式定义 ≠ 转换实现：具体用截断还是舍入，取决于硬件、框架和内核", 9.8, "normal", DARK)
-    c.save("bf16_bits.png")
+# ---------- 图 9：浮点格式的位分配与转换 ----------
+def fig_float_formats():
+    c = Canvas(12.6, 6.8)
+    x0, bitw = 0.155, 0.0195
+    exp_hi = x0 + 9 * bitw          # 指数右边界
+    cut = x0 + 16 * bitw            # 第 16 位，16 位格式的右边界
+    end32 = x0 + 32 * bitw          # FP32 右边界
+    h = 0.098
+    sign_fc, sign_ec = "#E8EAEC", GRAY
+    exp_fc, exp_ec = "#FFF0D9", ORANGE
+    man_fc, man_ec = "#DCEBFA", BLUE
+
+    c.text(0.155, 0.972, "灰＝符号位　橙＝指数位　蓝＝尾数位",
+           9.2, "normal", GRAY, name="legend", ha="left")
+    c.text(cut, 0.972, "在第 16 位切开", 9.2, "normal", ORANGE, name="cutlabel")
+    c.ax.plot([cut, cut], [0.520, 0.948], color=GRAY, lw=1.0,
+              linestyle=(0, (4, 3)), zorder=3)
+
+    def row(y, name, name_color, segments):
+        for xs, w, fc, ec, lbl, ht in segments:
+            c.rect(xs, y, w, h, fc, ec, f"{name}-{lbl or 'sign'}", lw=1.2, hatch=ht)
+            if lbl:
+                c.text(xs + w / 2, y + h / 2, lbl, 9.4, "normal", DARK)
+        c.text(0.145, y + h / 2, name, 11.4, "bold", name_color, ha="right")
+
+    # FP32：低 16 位切掉就是 BF16
+    row(0.845, "FP32", BLUE, [
+        (x0, bitw, sign_fc, sign_ec, "", None),
+        (x0 + 1 * bitw, 8 * bitw, exp_fc, exp_ec, "8 位指数", None),
+        (exp_hi, 7 * bitw, man_fc, man_ec, "高 7 位尾数", None),
+        (cut, 16 * bitw, "#F4F6F8", GRAY, "低 16 位 · 丢弃", "///"),
+    ])
+    c.text(0.790, 0.894, "32 位", 9.2, "normal", GRAY, name="fp32bits", ha="left")
+    c.arrow((0.400, 0.787), (0.400, 0.843), color=ORANGE)
+    c.text(0.415, 0.815, "截断，或按最近偶数舍入", 9.0, "normal", DARK,
+           name="cutnote", ha="left")
+
+    # BF16：与 FP32 高 16 位逐位对应
+    row(0.685, "BF16", RED, [
+        (x0, bitw, sign_fc, sign_ec, "", None),
+        (x0 + 1 * bitw, 8 * bitw, exp_fc, exp_ec, "8 位指数", None),
+        (exp_hi, 7 * bitw, man_fc, man_ec, "7 位尾数", None),
+    ])
+    c.text(0.490, 0.734, "＝ FP32 的高 16 位：指数与范围都不变",
+           9.4, "normal", DARK, name="bf16note", ha="left")
+
+    # FP16：同样 16 位，分法相反
+    row(0.545, "FP16", GREEN, [
+        (x0, bitw, sign_fc, sign_ec, "", None),
+        (x0 + 1 * bitw, 5 * bitw, exp_fc, exp_ec, "5 位指数", None),
+        (x0 + 6 * bitw, 10 * bitw, man_fc, man_ec, "10 位尾数", None),
+    ])
+    c.text(0.490, 0.594, "同为 16 位：指数更窄 → 范围小；尾数更宽 → 精度高",
+           9.4, "normal", DARK, name="fp16note", ha="left")
+
+    c.text(0.155, 0.500,
+           "BF16 用指数换范围，FP16 用范围换精度；FP32 的低 16 位对 BF16 没有任何贡献",
+           9.8, "bold", DARK, name="caption", ha="left")
+
+    # 转换关系
+    c.text(0.155, 0.408, "转换的方向决定损失：往宽转无损，往窄转有损",
+           10.2, "bold", DARK, name="convtitle", ha="left")
+    boxes = [(0.155, "FP16", "#E7F3E5", GREEN), (0.450, "FP32", "#DCEBFA", BLUE),
+             (0.745, "BF16", "#FCEDED", RED)]
+    for bx, label, fc, ec in boxes:
+        c.box(bx, 0.200, 0.155, 0.100, fc, ec, f"node{label}", lw=1.6)
+        c.text(bx + 0.0775, 0.250, label, 12.0, "bold", ec)
+    c.arrow((0.310, 0.250), (0.450, 0.250), color=DARK, style="<|-|>")
+    c.arrow((0.605, 0.250), (0.745, 0.250), color=DARK, style="<|-|>")
+    c.text(0.380, 0.150, "加宽无损；收窄可能溢出", 8.8, "normal", DARK, name="l1")
+    c.text(0.675, 0.150, "加宽无损；收窄丢掉低 16 位", 8.8, "normal", DARK, name="l2")
+    c.text(0.155, 0.078,
+           "BF16 与 FP16 互不包含：谁都不能直接保留对方的全部信息，转换通常经 FP32 中转。",
+           9.2, "normal", GRAY, name="foot", ha="left")
+    c.save("float_formats.png")
 
 
 if __name__ == "__main__":
     fig_memory_budget()
     fig_kernel_fusion()
     fig_flashattn()
-    fig_bf16_bits()
+    fig_float_formats()
