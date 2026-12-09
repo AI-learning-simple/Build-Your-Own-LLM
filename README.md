@@ -96,24 +96,24 @@ AI 知识地图、全书学习路线、环境准备（国内网络与硬件门�
 
 ### 3. 智能体（Agent）与运行平台
 
-> 让大语言模型（LLM）从“会说”变成“会做”：理解工具调用（Tool Calling）、检索增强生成（RAG）、规划（Planning）、记忆（Memory）、反思（Reflection）等可组合能力，再比较固定工作流、自主循环（Loop）与状态图（State Graph），逐步进入多智能体（Multi-Agent）、协议家族（MCP / A2A / AG-UI）、技能（Skill）与运行时。Agentic OS 作为前瞻架构讨论；综合实践交付可本地运行的词面检索 RAG 服务基线，不把它等同于已实现自主工具调用的完整 Agent。
+> 让大语言模型（LLM）从“会说”变成“会做”：理解工具调用（Tool Calling）、规划（Planning）、记忆（Memory）、反思（Reflection）等可组合能力，再比较固定工作流、自主循环（Loop）与状态图（State Graph），逐步进入多智能体（Multi-Agent）、协议家族（MCP / A2A / AG-UI）、技能（Skill）与运行时。Agentic OS 作为前瞻架构讨论；综合实践交付可本地运行的文档问答服务，提供只检索、固定流程 RAG 与由模型自主决定何时检索的 Agentic RAG 三种后端。本部分的事实基准日为 2026-12-07，版本号与产品清单只在正文保留定位所需的最低限度，完整清单见附录第 9～12 章。
 
 | 章 | 标题 | 核心知识点 |
 |---|---|---|
-| 1 | 智能体（Agent）——定义、组成与执行循环 | LLM、工作流与自主 Agent 的区别、工具型 Agent 的参考分层、状态与控制流的边界、最小工作流（Workflow）实现 |
-| 2 | 工具调用（Tool Calling）——智能体连接真实世界的方式 | 手写 JSON 解析 → 模型原生工具调用 → 约束解码（Constrained Decoding）能保证与不能保证的边界 |
-| 3 | 规划（Planning）——智能体的任务分解与行动计划 | 任务分解、Plan-and-Execute、ReWOO、Tree of Thoughts、规划与反思的边界、LangGraph 复现 |
-| 4 | 智能体记忆（Agent Memory）与检索增强生成（RAG）——状态保存与知识检索 | 记忆的写入/更新/遗忘策略、RAG 完整流程（分块/向量化/检索/重排/增强）、记忆与 RAG 的区别 |
-| 5 | 反思机制（Reflection）——智能体的自我评估与修正 | Self-Refine、Reflexion、Evaluator-Optimizer 的差异、自我确认偏差与过度修正 |
-| 6 | 智能体循环工程（Agent Loop Engineering）——自主执行闭环的设计与边界 | ReAct 推理轨迹回填、终止条件、错误重试、上下文管理、副作用工具的幂等性；可选的状态图编排、Checkpoint / Resume 与持久化执行的边界、何时不该上图 |
-| 7 | 多智能体（Multi-Agent）——协作模式与工程边界 | 流水线、主从、层级、黑板、对等协作与竞争评审、上下文传递与冲突处理、CrewAI 实战 |
-| 8 | 智能体协议家族（Agent Protocol Family）——MCP、A2A 与 AG-UI 的连接对象 | MCP（连工具/资源/提示）、A2A（连 Agent）、AG-UI（连前端）三方协议对比与协作 |
-| 9 | 技能（Skill）——智能体能力的封装、加载与复用 | SKILL.md、Progressive Disclosure、Skill 与 Tool/MCP 的层次关系、误触发与加载预算 |
-| 10 | 智能体运行时（Agent Runtime）——执行架构与服务化运行 | 常驻服务、会话管理、可观测性（Observability / Trace / Span）、流式输出、评测 |
-| 11 | 执行环境（Execution Environment）——智能体如何操作数字世界 | 多层沙箱、浏览器自动化风险、提示注入（Prompt Injection）的纵深防御 |
-| 12 | 智能体运行平台（Agentic Runtime）——面向智能体集群的运行平台架构 | 调度、配额、抢占与公平性、共享状态一致性、Capability Registry |
-| 13 | 智能体操作系统（Agentic OS）——面向智能体的操作系统架构设想 | Capability First、Event First、OS 类比的成立与失效、未解问题 |
-| 14 | 综合实践——文档问答服务基线与 Agent 扩展 | 字符 n-gram 词面检索 + 本地 LLM + FastAPI、拒答与引用边界、Agent 扩展路径、第三部分术语对照表 |
+| 1 | 智能体（Agent）——定义、组成与执行循环 | 智能体应用与自主智能体的两层术语、工具型智能体的参考分层、循环在智能体中的位置、Agent Harness 的定义与职责、运行时 / 框架 / Harness 三层关系、提示词工程基础（区分推理与非推理模型） |
+| 2 | 工具调用（Tool Calling）——智能体连接真实世界的方式 | 手写 JSON 协议 → 模型原生工具调用 → 约束解码（Constrained Decoding）；模型、对话模板与解析器的三方约定（Qwen3 JSON 格式与 Qwen3.5 XML 格式对照）；Agent-Computer Interface；工具定义的渐进披露；约束解码能保证与不能保证的边界 |
+| 3 | 规划（Planning）——智能体的任务分解与行动计划 | 任务分解、Plan-and-Execute 与重规划、ReWOO、Tree of Thoughts、LATS 的出处与适用条件；计划模式、待办列表工具、执行计划入库；规划与反思的边界 |
+| 4 | 智能体记忆（Agent Memory）与检索增强生成（RAG）——状态保存与知识检索 | 记忆的写入/更新/遗忘策略、语义/情景/程序性记忆、上下文工程（压缩、结构化笔记、子智能体、即时检索）；RAG 五步流程（分块/向量化/检索/重排/增强生成）、混合检索与 RRF、上下文检索、GraphRAG、智能体 RAG、RAGAS |
+| 5 | 反思机制（Reflection）——智能体的自我评估与修正 | Self-Refine、Reflexion、Evaluator-Optimizer 的差异；无外部反馈时自我纠错不成立的证据；独立评估器作为主线；推理模型与显式反思循环的关系 |
+| 6 | 智能体循环工程（Agent Loop Engineering）——自主执行闭环的设计与边界 | ReAct 循环结构、终止条件与预算、错误处理与重试、上下文管理四类手段、副作用工具的幂等性；长时运行智能体的 Harness 设计；状态图编排、Checkpoint / Resume、动态中断与持久化执行的边界；create_agent 与 Deep Agents |
+| 7 | 多智能体（Multi-Agent）——协作模式与工程边界 | 单智能体作为默认选择、子智能体与上下文隔离、两条上下文原则、协作模式及其依据、任务依赖与全局终止、多智能体评测；运行时 / 框架 / Harness 框架地图；CrewAI 实战 |
+| 8 | 智能体协议家族（Agent Protocol Family）——MCP、A2A 与 AG-UI 的连接对象 | MCP（连工具/资源/提示：2026-07-28 版无状态核心、多轮往返请求、扩展体系、注册表与鉴权）、A2A（连智能体：1.0 与不透明执行）、AG-UI（连前端）的分工与协作；协议之外的身份与支付标准 |
+| 9 | 技能（Skill）——智能体能力的封装、加载与复用 | SKILL.md 与 Agent Skills 开放规范、Progressive Disclosure、Skill 与 Tool/MCP 的层次关系、与 AGENTS.md 的分工、误触发与加载预算、安全边界 |
+| 10 | 智能体运行时（Agent Runtime）——执行架构与服务化运行 | 常驻服务、会话管理、可观测性（OpenTelemetry GenAI 语义约定、Trace / Span）、流式输出、持久化执行、托管运行时、评测基准 |
+| 11 | 执行环境（Execution Environment）——智能体如何操作数字世界 | 多层沙箱（容器、gVisor、Firecracker、Landlock、WebAssembly）、本地编程智能体沙箱的现实对照、浏览器工具的两种接入形态、Computer-Use Agent、提示注入（Prompt Injection）的纵深防御 |
+| 12 | 智能体运行平台（Agentic Runtime）——面向智能体集群的运行平台架构 | 调度、配额、抢占与公平性、租约与栅栏令牌、共享状态一致性、持久化执行引擎、Kubernetes 生态的智能体平台与网关、低代码平台的位置 |
+| 13 | 智能体操作系统（Agentic OS）——面向智能体的操作系统架构设想 | Capability First、Event First、设想与已有机制的对照、协议生态的组织现状、未解问题 |
+| 14 | 综合实践——文档问答服务基线与 Agent 扩展 | 字符 bigram 词面检索 + 本地 Qwen3 模型 + FastAPI；只检索、固定流程 RAG、Agentic RAG 三种后端；拒答、引用校验、工具调用校验与步数预算；第三部分术语对照表 |
 
 ---
 
