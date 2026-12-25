@@ -9,7 +9,7 @@
 """
 from pathlib import Path
 
-import numpy as np
+import torch
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -46,11 +46,11 @@ def loss_fn(w1, w2):
     return 1.3 * w1**2 + 0.5 * w2**2
 
 def grad_fn(w1, w2):
-    return np.array([2.6 * w1, 1.0 * w2])
+    return torch.stack((2.6 * w1, w2))
 
-w1 = np.linspace(-3, 3, 120)
-w2 = np.linspace(-3, 3, 120)
-W1, W2 = np.meshgrid(w1, w2)
+w1 = torch.linspace(-3, 3, 120, dtype=torch.float64)
+w2 = torch.linspace(-3, 3, 120, dtype=torch.float64)
+W1, W2 = torch.meshgrid(w1, w2, indexing="xy")
 L = loss_fn(W1, W2)
 
 fig = plt.figure(figsize=(11, 8.5), dpi=170)
@@ -63,14 +63,14 @@ ax.contour(W1, W2, L, zdir='z', offset=L.min() - 2, levels=12,
            cmap=cm.viridis, alpha=0.5)
 
 # ---- 2. 当前点(随机初始化的位置) ----
-cur = np.array([-2.3, 2.4])
+cur = torch.tensor([-2.3, 2.4], dtype=torch.float64)
 cur_z = loss_fn(*cur)
 ax.scatter([cur[0]], [cur[1]], [cur_z], color="red", s=90, zorder=10,
            label="当前参数位置 (w1, w2)")
 
 # ---- 3. 梯度方向 ∇L (最陡上升方向) 与 负梯度方向 -∇L (下降方向) ----
 g = grad_fn(*cur)
-g_norm = g / np.linalg.norm(g)
+g_norm = g / torch.linalg.vector_norm(g)
 
 arrow_len = 1.6
 # 正梯度：红色箭头（指向 Loss 增大的方向）
@@ -88,13 +88,13 @@ ax.text(cur[0] - g_norm[0]*arrow_len*1.55, cur[1] - g_norm[1]*arrow_len*1.75, cu
         "-grad L (梯度下降走的方向)", color="green", fontsize=11, weight="bold")
 
 # ---- 4. 沿负梯度做几步梯度下降，画出轨迹 ----
-path = [cur.copy()]
-p = cur.copy()
+path = [cur]
+p = cur
 lr = 0.35
 for _ in range(9):
     p = p - lr * grad_fn(*p)
-    path.append(p.copy())
-path = np.array(path)
+    path.append(p)
+path = torch.stack(path)
 path_z = loss_fn(path[:, 0], path[:, 1]) + 0.05
 
 ax.plot(path[:, 0], path[:, 1], path_z, color="orange", marker="o",

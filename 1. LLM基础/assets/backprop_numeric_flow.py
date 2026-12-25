@@ -6,7 +6,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.font_manager as fm
 import matplotlib.pyplot as plt
-import numpy as np
+import torch
 from matplotlib.colors import TwoSlopeNorm
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 
@@ -18,29 +18,43 @@ available = {font.name for font in fm.fontManager.ttflist}
 font = next((name for name in FONT_CANDIDATES if name in available), "DejaVu Sans")
 plt.rcParams.update({"font.family": font, "axes.unicode_minus": False})
 
-x = np.array([0.8, 0.4, -0.1, 0.6, 0.1, 0.7])
-pre1 = np.array([1.0038, 1.5705, -0.6179, -2.5639, -0.3149])
-h = np.array([1.0038, 1.5705, 0.0, 0.0, 0.0])
-logits = np.array([2.3050, -0.8975, 1.0104, -1.4460])
-p = np.array([0.7473, 0.0304, 0.2048, 0.0176])
-logits_grad = np.array([0.7473, 0.0304, 0.2048, -0.9824])
-h_grad = np.array([0.3717, 1.8782, -1.1319, -1.2300, 2.0500])
-relu_mask = np.array([1, 1, 0, 0, 0])
-pre1_grad = np.array([0.3717, 1.8782, 0.0, 0.0, 0.0])
-x_grad = np.array([3.1506, 1.3900, -0.6410, 1.5851, -0.9574, -0.9617])
-W2_grad = np.array([
-    [0.7501, 1.1736, 0.0, 0.0, 0.0],
-    [0.0305, 0.0477, 0.0, 0.0, 0.0],
-    [0.2055, 0.3216, 0.0, 0.0, 0.0],
-    [-0.9862, -1.5429, 0.0, 0.0, 0.0],
-])
-W1_grad = np.outer(pre1_grad, x)
-embedding_grad = np.array([
-    [0.0, 0.0, 0.0],
-    [3.1506, 1.3900, -0.6410],
-    [1.5851, -0.9574, -0.9617],
-    [0.0, 0.0, 0.0],
-])
+# 使用 7.1 节的固定参数，直接由前向值生成梯度和热图。
+embedding = torch.tensor([
+    [0.2, -0.3, 0.5], [0.8, 0.4, -0.1], [0.6, 0.1, 0.7], [-0.2, 0.9, 0.3],
+], dtype=torch.float64)
+context = torch.tensor([1, 2])
+target = 3
+W1 = torch.tensor([
+    [0.49671415, -0.13826430, 0.64768854, 1.52302986, -0.23415337, -0.23413696],
+    [1.57921282, 0.76743473, -0.46947439, 0.54256004, -0.46341769, -0.46572975],
+    [0.24196227, -1.91328024, -1.72491783, -0.56228753, -1.01283112, 0.31424733],
+    [-0.90802408, -1.41230370, 1.46564877, -0.22577630, 0.06752820, -1.42474819],
+    [-0.54438272, 0.11092259, -1.15099358, 0.37569802, -0.60063869, -0.29169375],
+], dtype=torch.float64)
+W2 = torch.tensor([
+    [-0.60170661, 1.85227818, -0.01349722, -1.05771093, 0.82254491],
+    [-1.22084365, 0.20886360, -1.95967012, -1.32818605, 0.19686124],
+    [0.73846658, 0.17136828, -0.11564828, -0.30110370, -1.47852199],
+    [-0.71984421, -0.46063877, 1.05712223, 0.34361829, -1.76304016],
+], dtype=torch.float64)
+
+x = embedding[context].flatten()
+pre1 = W1 @ x  # 两层偏置均为 0
+h = pre1.relu()
+logits = W2 @ h
+p = logits.softmax(dim=0)
+loss = -p[target].log()
+
+logits_grad = p.clone()
+logits_grad[target] -= 1
+W2_grad = torch.outer(logits_grad, h)
+h_grad = W2.T @ logits_grad
+relu_mask = pre1 > 0
+pre1_grad = h_grad * relu_mask
+W1_grad = torch.outer(pre1_grad, x)
+x_grad = W1.T @ pre1_grad
+embedding_grad = torch.zeros_like(embedding)
+embedding_grad.index_add_(0, context, x_grad.reshape(len(context), -1))
 
 fig = plt.figure(figsize=(16, 10), dpi=170, constrained_layout=True)
 grid = fig.add_gridspec(2, 3, height_ratios=[1.05, 1.0])
@@ -55,7 +69,7 @@ nodes = [
     (0.433, "h = ReLU(pre1)\n5 维", h, h_grad),
     (0.603, "logits\n4 维", logits, logits_grad),
     (0.773, "p = softmax\n4 维", p, None),
-    (0.926, "Loss\n标量", np.array([4.0423]), np.array([1.0])),
+    (0.926, "Loss\n标量", loss.reshape(1), torch.ones_like(loss).reshape(1)),
 ]
 widths = [0.125, 0.125, 0.125, 0.125, 0.125, 0.09]
 box_pad = 0.006
@@ -74,7 +88,7 @@ for position, (x_pos, title, forward, backward) in enumerate(nodes):
     ax.text(x_pos, 0.78, title, ha="center", va="center", fontsize=10.5, weight="bold")
     ax.text(x_pos, 0.655, compact(forward), ha="center", va="center", fontsize=8.2)
     if backward is not None:
-        grad_color = "#B33A3A" if np.any(backward != 0) else "#777777"
+        grad_color = "#B33A3A" if backward.any() else "#777777"
         ax.text(x_pos, 0.39, f"梯度\n{compact(backward)}", ha="center", va="center",
                 fontsize=8.1, color=grad_color)
 
@@ -89,14 +103,13 @@ for i, (left, right) in enumerate(zip(nodes[:-1], nodes[1:])):
 
 ax.text(0.02, 0.90, "前向：数值从输入流向 Loss", color="#356A9A", fontsize=12, weight="bold")
 ax.text(0.02, 0.27, "反向：梯度从 Loss 流回输入", color="#B33A3A", fontsize=12, weight="bold")
-ax.text(0.335, 0.29, "ReLU 掩码 = [1, 1, 0, 0, 0]\n后三条路径被截断",
+ax.text(0.335, 0.29, f"ReLU 掩码 = {relu_mask.int().tolist()}\n后三条路径被截断",
         ha="center", va="center", fontsize=10, color="#555555",
         bbox={"boxstyle": "round,pad=0.35", "facecolor": "#F2F2F2", "edgecolor": "#999999"})
 
 cmap = "RdBu_r"
-norm = TwoSlopeNorm(vmin=-max(abs(W2_grad).max(), abs(W1_grad).max(), abs(embedding_grad).max()),
-                    vcenter=0.0,
-                    vmax=max(abs(W2_grad).max(), abs(W1_grad).max(), abs(embedding_grad).max()))
+limit = max(grad.abs().max().item() for grad in (W2_grad, W1_grad, embedding_grad))
+norm = TwoSlopeNorm(vmin=-limit, vcenter=0.0, vmax=limit)
 
 def heatmap(axis, data, title, rows, cols):
     image = axis.imshow(data, cmap=cmap, norm=norm, aspect="auto")
@@ -105,8 +118,9 @@ def heatmap(axis, data, title, rows, cols):
     axis.set_yticks(range(len(rows)), rows)
     for i in range(data.shape[0]):
         for j in range(data.shape[1]):
-            value = data[i, j]
-            axis.text(j, i, f"{value:.2f}", ha="center", va="center", fontsize=7.7,
+            value = data[i, j].item()
+            label = "0.00" if value == 0 else f"{value:.2f}"
+            axis.text(j, i, label, ha="center", va="center", fontsize=7.7,
                       color="white" if abs(value) > 1.25 else "black")
     return image
 

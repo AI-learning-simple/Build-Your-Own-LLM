@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """生成 8.1 节的优化器轨迹与学习率调度图。"""
+import math
 from pathlib import Path
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.font_manager as fm
 import matplotlib.pyplot as plt
-import numpy as np
+import torch
 
 FONT_CANDIDATES = ["PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "WenQuanYi Micro Hei", "Source Han Sans SC", "Arial Unicode MS", "STHeiti"]
 FONT_PATHS = ["/Library/Fonts/Arial Unicode.ttf", "/System/Library/Fonts/STHeiti Light.ttc",
@@ -28,50 +29,50 @@ def loss_fn(w):
 
 
 def grad_fn(w):
-    return np.array([20 * w[0], 0.2 * w[1]])
+    return torch.stack((20 * w[0], 0.2 * w[1]))
 
 
 def run_gd(steps=30, lr=0.05):
-    w = np.array([1.0, 1.0])
-    path = [w.copy()]
+    w = torch.tensor([1.0, 1.0], dtype=torch.float64)
+    path = [w]
     for _ in range(steps):
-        w -= lr * grad_fn(w)
-        path.append(w.copy())
-    return np.array(path)
+        w = w - lr * grad_fn(w)
+        path.append(w)
+    return torch.stack(path)
 
 
 def run_momentum(steps=30, lr=0.05, momentum=0.9):
-    w = np.array([1.0, 1.0])
-    velocity = np.zeros_like(w)
-    path = [w.copy()]
+    w = torch.tensor([1.0, 1.0], dtype=torch.float64)
+    velocity = torch.zeros_like(w)
+    path = [w]
     for _ in range(steps):
         velocity = momentum * velocity - lr * grad_fn(w)
-        w += velocity
-        path.append(w.copy())
-    return np.array(path)
+        w = w + velocity
+        path.append(w)
+    return torch.stack(path)
 
 
 def run_adam(steps=30, lr=0.01, beta1=0.9, beta2=0.999, eps=1e-8):
-    w = np.array([1.0, 1.0])
-    m = np.zeros_like(w)
-    v = np.zeros_like(w)
-    path = [w.copy()]
+    w = torch.tensor([1.0, 1.0], dtype=torch.float64)
+    m = torch.zeros_like(w)
+    v = torch.zeros_like(w)
+    path = [w]
     for t in range(1, steps + 1):
         grad = grad_fn(w)
         m = beta1 * m + (1 - beta1) * grad
         v = beta2 * v + (1 - beta2) * grad ** 2
         m_hat = m / (1 - beta1 ** t)
         v_hat = v / (1 - beta2 ** t)
-        w -= lr * m_hat / (np.sqrt(v_hat) + eps)
-        path.append(w.copy())
-    return np.array(path)
+        w = w - lr * m_hat / (v_hat.sqrt() + eps)
+        path.append(w)
+    return torch.stack(path)
 
 
 def lr_schedule(step, total_steps=1000, warmup_steps=100, peak_lr=1e-3):
     if step < warmup_steps:
         return peak_lr * step / warmup_steps
     progress = (step - warmup_steps) / (total_steps - warmup_steps)
-    return peak_lr * 0.5 * (1 + np.cos(np.pi * progress))
+    return peak_lr * 0.5 * (1 + math.cos(math.pi * progress))
 
 paths = [
     ("GD（lr=0.05）", run_gd(), "#1F77B4", (10, -16), 5),
@@ -80,10 +81,10 @@ paths = [
 ]
 
 fig, (ax_path, ax_lr) = plt.subplots(1, 2, figsize=(14, 5.8), dpi=170, constrained_layout=True)
-axis = np.linspace(-1.1, 1.1, 500)
-W0, W1 = np.meshgrid(axis, axis)
+axis = torch.linspace(-1.1, 1.1, 500, dtype=torch.float64)
+W0, W1 = torch.meshgrid(axis, axis, indexing="xy")
 loss = 10 * W0 ** 2 + 0.1 * W1 ** 2
-levels = np.geomspace(0.002, 12, 18)
+levels = torch.logspace(math.log10(0.002), math.log10(12), 18, dtype=torch.float64).tolist()
 contours = ax_path.contour(W0, W1, loss, levels=levels, cmap="Greys", linewidths=0.8)
 ax_path.clabel(contours, levels=levels[::3], inline=True, fontsize=7, fmt="%.2g")
 
@@ -106,8 +107,8 @@ ax_path.set_aspect("equal")
 ax_path.grid(alpha=0.2)
 ax_path.legend(fontsize=8.5, loc="lower left")
 
-steps = np.arange(1000)
-rates = np.array([lr_schedule(step) for step in steps])
+steps = range(1000)
+rates = [lr_schedule(step) for step in steps]
 ax_lr.plot(steps, rates, color="#6A3D9A", linewidth=2.5)
 ax_lr.fill_between(steps[:101], rates[:101], alpha=0.22, color="#4C78A8", label="线性 Warmup")
 ax_lr.fill_between(steps[100:], rates[100:], alpha=0.18, color="#F58518", label="Cosine 衰减")

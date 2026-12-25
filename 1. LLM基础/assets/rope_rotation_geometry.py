@@ -5,21 +5,22 @@ from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import numpy as np
+import torch
 
-q = np.array([1.0, 0.5, -0.3, 0.8])
-k = np.array([0.2, -0.7, 1.1, 0.4])
-frequencies = np.array([1.0, 0.01])
+q = torch.tensor([1.0, 0.5, -0.3, 0.8], dtype=torch.float64)
+k = torch.tensor([0.2, -0.7, 1.1, 0.4], dtype=torch.float64)
+frequencies = torch.tensor([1.0, 0.01], dtype=torch.float64)
 positions = [(2, 5, "shift 0", "#1F77B4"), (102, 105, "shift +100", "#D95F02")]
 
 
 def rotate(pair, angle):
-    matrix = np.array([[np.cos(angle), -np.sin(angle)], [np.sin(angle), np.cos(angle)]])
-    return matrix @ pair
+    c, s = angle.cos(), angle.sin()
+    x, y = pair
+    return torch.stack((c * x - s * y, s * x + c * y))
 
 
 def rope(vector, position):
-    result = vector.copy()
+    result = vector.clone()
     for pair_index, frequency in enumerate(frequencies):
         start = 2 * pair_index
         result[start:start + 2] = rotate(vector[start:start + 2], position * frequency)
@@ -34,12 +35,12 @@ fig, axes = plt.subplots(1, 2, figsize=(13.5, 6.5), dpi=170)
 fig.subplots_adjust(left=0.07, right=0.98, top=0.86, bottom=0.19, wspace=0.24)
 for pair_index, axis in enumerate(axes):
     start = 2 * pair_index
-    max_radius = max(np.linalg.norm(q[start:start + 2]), np.linalg.norm(k[start:start + 2])) * 1.35
+    max_radius = max(torch.linalg.vector_norm(v[start:start + 2]).item() for v in (q, k)) * 1.35
     circle = plt.Circle((0, 0), max_radius / 1.35, fill=False, linestyle=":", color="#999999")
     axis.add_patch(circle)
     for q_pos, k_pos, label, color in positions:
-        q_rot = rope(q, q_pos)[start:start + 2]
-        k_rot = rope(k, k_pos)[start:start + 2]
+        q_rot = rope(q, q_pos)[start:start + 2].tolist()
+        k_rot = rope(k, k_pos)[start:start + 2].tolist()
         axis.arrow(0, 0, q_rot[0], q_rot[1], width=0.012, head_width=0.08, head_length=0.10,
                    length_includes_head=True, color=color, alpha=0.95)
         axis.arrow(0, 0, k_rot[0], k_rot[1], width=0.006, head_width=0.07, head_length=0.09,

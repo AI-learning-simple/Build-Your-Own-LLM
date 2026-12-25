@@ -1,53 +1,64 @@
 #!/usr/bin/env python3
-"""生成 17.2 节从波形到离散 Code 的共享时间轴图。"""
+"""生成 15.2 节从波形到离散 Code 的共享时间轴图。"""
 from pathlib import Path
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import numpy as np
+import torch
 from matplotlib.colors import BoundaryNorm, ListedColormap
 
 sr = 8000
-t_a = np.arange(int(sr * 0.5)) / sr
-t_b = np.arange(int(sr * 0.5)) / sr
-seg_a = 0.5 * np.sin(2 * np.pi * 440 * t_a)
-seg_s = np.zeros(int(sr * 0.2))
-seg_b = 0.5 * np.sin(2 * np.pi * 880 * t_b)
-audio = np.concatenate([seg_a, seg_s, seg_b])
-audio += 0.01 * np.random.RandomState(0).randn(len(audio))
+t = torch.arange(sr // 2) / sr
+seg_a = 0.5 * torch.sin(2 * torch.pi * 440 * t)
+seg_b = 0.5 * torch.sin(2 * torch.pi * 880 * t)
+seg_s = torch.zeros(sr // 5)
+audio = torch.cat([seg_a, seg_s, seg_b])
+rng = torch.Generator().manual_seed(0)
+audio = audio + 0.01 * torch.randn(audio.shape, generator=rng)
 frame_len = 160
-frames = np.array([audio[i:i + frame_len] for i in range(0, len(audio) - frame_len + 1, frame_len)])
+frames = audio.unfold(0, frame_len, frame_len)
 
 
-def frame_features(frame):
-    rms = np.sqrt(np.mean(frame ** 2))
-    spectrum = np.abs(np.fft.rfft(frame * np.hanning(len(frame))))
-    frequencies = np.fft.rfftfreq(len(frame), 1 / sr)
-    peak = frequencies[np.argmax(spectrum)] if rms > 0.02 else 0.0
-    zcr = np.mean(np.abs(np.diff(np.signbit(frame).astype(float))))
-    return np.array([rms, peak, zcr])
+def frame_features(f):
+    rms = f.square().mean().sqrt()
+    window = torch.hann_window(len(f), periodic=False)
+    spec = torch.fft.rfft(f * window).abs()
+    freqs = torch.fft.rfftfreq(len(f), d=1 / sr)
+    peak_f = freqs[spec.argmax()] if rms > 0.02 else f.new_tensor(0.)
+    zcr = (f[1:].signbit() != f[:-1].signbit()).float().mean()
+    return torch.stack([rms, peak_f, zcr])
 
-X = np.array([frame_features(frame) for frame in frames])
-mu, sd = X.mean(0), X.std(0)
+
+X = torch.stack([frame_features(f) for f in frames])
+mu, sd = X.mean(dim=0), X.std(dim=0, unbiased=False)
 Xn = (X - mu) / (sd + 1e-9)
 
 
-def kmeans(data, K=8, iters=50, seed=0):
-    rng = np.random.RandomState(seed)
-    centers = data[rng.choice(len(data), K, replace=False)].copy()
-    assignment = np.zeros(len(data), dtype=int)
-    for _ in range(iters):
-        distances = ((data[:, None, :] - centers[None, :, :]) ** 2).sum(-1)
-        assignment = distances.argmin(1)
-        for index in range(K):
-            if np.any(assignment == index):
-                centers[index] = data[assignment == index].mean(0)
-    return assignment
+def kmeans(Xn, K, iters=50, seed=0):
+    rng = torch.Generator().manual_seed(seed)
+    centers = Xn[torch.randperm(len(Xn), generator=rng)[:K]]
 
-codes = kmeans(Xn)
-time = np.arange(len(audio)) / sr
-frame_time = (np.arange(len(frames)) + 0.5) * frame_len / sr
+    def nearest():
+        d = (Xn[:, None, :] - centers[None, :, :]).square().sum(dim=-1)
+        return d.argmin(dim=1)
+
+    codes = nearest()
+    for _ in range(iters):
+        for k in range(K):
+            members = Xn[codes == k]
+            if len(members):
+                centers[k] = members.mean(dim=0)
+        new_codes = nearest()
+        if torch.equal(new_codes, codes):
+            break
+        codes = new_codes
+    return codes, centers
+
+
+codes, centers = kmeans(Xn, 8)
+time = torch.arange(len(audio)) / sr
+frame_time = (torch.arange(len(frames)) + 0.5) * frame_len / sr
 
 fig, axes = plt.subplots(5, 1, figsize=(14, 9.5), dpi=170, sharex=True,
                          gridspec_kw={"height_ratios": [2.0, 1.0, 1.0, 1.0, 0.72]}, constrained_layout=True)
@@ -61,8 +72,8 @@ for axis in axes:
 axes[0].plot(time, audio, color="#333333", linewidth=0.45)
 axes[0].set_ylabel("amplitude")
 axes[0].set_title("Waveform: 9600 samples are divided into 60 non-overlapping 20 ms frames", weight="bold")
-for boundary in np.arange(0, 1.201, 0.1):
-    axes[0].axvline(boundary, color="#999999", linewidth=0.35, alpha=0.35)
+for tick in range(13):
+    axes[0].axvline(tick / 10, color="#999999", linewidth=0.35, alpha=0.35)
 for left, right, label, _ in regions:
     axes[0].text((left + right) / 2, 0.93, label, transform=axes[0].get_xaxis_transform(), ha="center", va="top", weight="bold")
 
@@ -78,11 +89,11 @@ axes[3].set_ylabel("zero-crossing rate")
 axes[3].grid(alpha=0.18)
 
 cmap = ListedColormap(["#4C78A8", "#F58518", "#54A24B", "#E45756", "#72B7B2", "#B279A2", "#FF9DA6", "#9D755D"])
-norm = BoundaryNorm(np.arange(-0.5, 8.5, 1), cmap.N)
+norm = BoundaryNorm([k - 0.5 for k in range(9)], cmap.N)
 axes[4].imshow(codes[None, :], aspect="auto", extent=[0, 1.2, 0, 1], cmap=cmap, norm=norm, interpolation="nearest")
 axes[4].set_yticks([])
 axes[4].set_ylabel("Code ID")
-for index, code in enumerate(codes):
+for index, code in enumerate(codes.tolist()):
     if index % 2 == 0:
         axes[4].text((index + 0.5) * 0.02, 0.5, str(code), ha="center", va="center", fontsize=6.5, color="white")
 axes[4].set_xlabel("time (seconds)")
