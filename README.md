@@ -23,7 +23,7 @@ flowchart LR
 
 | 项目 | 说明 |
 |---|---|
-| **第一部分第 1～12 章** | 以 NumPy 和小型 PyTorch 模型为主，普通 CPU 笔记本可运行；具体耗时取决于硬件与实验配置 |
+| **第一部分第 1～12 章** | 实验以纯 Python 和小型 PyTorch 模型为主，普通 CPU 笔记本可运行；具体耗时取决于硬件与实验配置 |
 | **第一部分第 13 章及后续训练实验** | 部分实验需要下载 0.5B～7B 开源模型，并可能依赖 CUDA GPU；以各章环境说明为准 |
 | **第二、三部分** | 训练、Triton、FlashAttention、vLLM 等路径有各自的 CUDA 与显存条件；本地小模型、确定性工具测试和 CPU 路径以各章说明为准 |
 | **第四部分** | NumPy 几何与算法实验作为 CPU 基础路线；PyTorch/Gymnasium、VLM、Isaac Lab 和 LeRobot 扩展另列依赖、设备与验证状态。真机部署不是完成基础学习的前提 |
@@ -56,7 +56,7 @@ AI 知识地图、全书学习路线、环境准备（国内网络与硬件门�
 | 1 | 语言模型——定义与下一词预测机制 | Bigram 统计模型、概率分布、Next Token Prediction |
 | 2 | Tokenizer——文本离散化与词元表示 | Character → Word → `<UNK>` → Subword → BPE 训练全流程 |
 | 3 | Embedding——Token 的向量表示 | One-Hot、Embedding Matrix、语义空间的几何直觉 |
-| 4 | 神经网络——从神经元到 MLP | Linear、Activation、MLP、Softmax、Cross Entropy；4.1 用 NumPy 实现完整前向计算 |
+| 4 | 神经网络——从神经元到 MLP | Linear、Activation、MLP、Softmax、Cross Entropy；4.1 用 PyTorch 张量手写完整前向计算 |
 | 5 | 固定上下文与 N-Gram 语言模型 | Context Window、Context–Target 数据集、N-Gram、数据稀疏性 |
 | 6 | 神经语言模型——从 N-Gram 到分布式表示 | Concatenate；将第4章组件接入 `Context → Probability → Loss → Perplexity` |
 | 7 | 反向传播与梯度下降 | 链式法则、参数梯度、Embedding 梯度、SGD、PyTorch 端到端训练 |
